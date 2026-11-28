@@ -46,3 +46,12 @@ tools\swig\bin\swig.exe -java -c++ ^
 ```
 
 正常构建无需手动执行——Gradle 触发 CMake configure 时会自动生成。
+
+## proxy_tunnel.py / ssh/
+
+受限网络下通过 HTTP CONNECT 隧道访问 `ssh.github.com:443` 的辅助工具。
+`proxy_tunnel.py` 用作 ssh 的 `ProxyCommand`，代理地址从 `HTTPS_PROXY` 等环境变量
+自动读取，也支持 `CONNECT_PROXY_URL` / `CONNECT_PROXY_HOST` / `CONNECT_PROXY_PORT`
+覆盖；`ssh/config` 提供 `github-via-proxy` 别名。详见 `ssh/README.md`。
+
+> 这两个文件不包含凭据；仓库使用 HTTPS 推送时不需要它们。
