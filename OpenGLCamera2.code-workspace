@@ -1,0 +1,59 @@
+{
+  "folders": [
+    {
+      "name": "OpenGLCamera2",
+      "path": "."
+    },
+    {
+      "name": "Native C++ (JNI / OpenGL ES)",
+      "path": "app/src/main/cpp"
+    },
+    {
+      "name": "Java Sources",
+      "path": "app/src/main/java"
+    },
+    {
+      "name": "GLSL Shaders",
+      "path": "app/src/main/assets/shaders"
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/.gradle": true,
+      "**/.cxx": true,
+      "**/build": true,
+      "**/.idea": true,
+      "**/release": true
+    },
+    "files.associations": {
+      "*.glsl": "glsl",
+      "*.h": "c",
+      "*.inl": "cpp"
+    },
+    "search.exclude": {
+      "**/build": true,
+      "**/.gradle": true,
+      "**/.cxx": true,
+      "**/glm": true,
+      "**/thirdparty": true
+    },
+    "C_Cpp.default.cppStandard": "c++11",
+    "C_Cpp.default.includePath": [
+      "${workspaceFolder:app/src/main/cpp}",
+      "${workspaceFolder:app/src/main/cpp}/glm",
+      "${workspaceFolder:app/src/main/cpp}/thirdparty",
+      "${workspaceFolder:app/src/main/cpp}/render",
+      "${workspaceFolder:app/src/main/cpp}/context",
+      "${workspaceFolder:app/src/main/cpp}/example",
+      "${workspaceFolder:app/src/main/cpp}/util"
+    ],
+    "java.configuration.updateBuildConfiguration": "automatic"
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-vscode.cpptools",
+      "vscjava.vscode-java-pack",
+      "naco-siren.gradle-language"
+    ]
+  }
+}

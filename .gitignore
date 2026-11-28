@@ -1,0 +1,29 @@
+# ===== Gradle / AGP 构建产物 =====
+# 不带前导斜杠：匹配任意层级的 build 目录（含 app/build）
+build/
+.gradle/
+.cxx/
+.externalNativeBuild/
+captures/
+release/
+
+# ===== 本机配置（含绝对路径，不可提交）=====
+local.properties
+.vscode/settings.json
+
+# ===== IDE =====
+*.iml
+.idea/
+
+# ===== 操作系统 =====
+.DS_Store
+Thumbs.db
+
+# ===== 日志 / 临时文件 =====
+*.log
+*.tmp
+*~
+
+# 说明：
+# - app/src/main/jniLibs/**/*.so 是运行必需的 OpenCV 原生库，必须提交，故不忽略 *.so
+# - gif/ 目录下的 apk 与 gif 是项目自带的演示素材，予以保留
