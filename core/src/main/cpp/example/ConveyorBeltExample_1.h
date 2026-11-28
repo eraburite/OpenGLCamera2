@@ -1,10 +1,4 @@
-/**
- *
- * Created by 公众号：OpenGLCamera2 on 2022/8/18.
- * https://github.com/githubhaohao/OpenGLCamera2
- * 最新文章首发于公众号：OpenGLCamera2，有疑问或者技术交流可以添加微信 OpenGLCamera2 ,领取视频教程, 拉你进技术交流群
- *
- * */
+/** 传送带特效声明。 */
 
 #ifndef NDK_OPENGLES_3_0_CONVEYORBELT_1_H
 #define NDK_OPENGLES_3_0_CONVEYORBELT_1_H

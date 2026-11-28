@@ -2,10 +2,7 @@
 chcp 65001 >nul
 setlocal enabledelayedexpansion
 
-REM ============================================================
-REM  OpenGLCamera2 - Build Script (Windows)
-REM  Usage: build_project.bat [clean] [assembleDebug|assembleRelease]
-REM ============================================================
+REM OpenGLCamera2 一键构建：build_project.bat [clean] [assembleDebug|assembleRelease]
 
 cd /d "%~dp0"
 

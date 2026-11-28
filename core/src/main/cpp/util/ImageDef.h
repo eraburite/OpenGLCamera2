@@ -1,6 +1,4 @@
-//
-// Created by OpenGLCamera2 on 2019/7/10.
-//
+/** 图像像素格式与颜色格式定义。 */
 
 #ifndef NDK_OPENGLES_3_0_IMAGEDEF_H
 #define NDK_OPENGLES_3_0_IMAGEDEF_H

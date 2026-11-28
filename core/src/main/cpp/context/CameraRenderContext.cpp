@@ -1,10 +1,8 @@
 /**
+ * CameraRenderContext.cpp —— 原生渲染上下文实现
  *
- * Created by 公众号：OpenGLCamera2 on 2021/3/16.
- * https://github.com/githubhaohao/OpenGLCamera2
- * 最新文章首发于公众号：OpenGLCamera2，有疑问或者技术交流可以添加微信 OpenGLCamera2 ,领取视频教程, 拉你进技术交流群
- *
- * */
+ * 负责生命周期分发、帧数据投递、滤镜/LUT 加载与特效样例切换。
+ */
 
 #include <GlesCameraRenderer.h>
 #include <LogUtil.h>

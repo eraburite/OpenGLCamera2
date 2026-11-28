@@ -1,10 +1,4 @@
-/**
- *
- * Created by 公众号：OpenGLCamera2 on 2021/3/16.
- * https://github.com/githubhaohao/OpenGLCamera2
- * 最新文章首发于公众号：OpenGLCamera2，有疑问或者技术交流可以添加微信 OpenGLCamera2 ,领取视频教程, 拉你进技术交流群
- *
- * */
+/** GlesCameraRenderer 实现：YUV 纹理上传、Program 切换与 uniform 动画。 */
 
 #include <LogUtil.h>
 #include <gtc/matrix_transform.hpp>

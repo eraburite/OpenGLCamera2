@@ -1,10 +1,4 @@
-/**
- *
- * Created by 公众号：OpenGLCamera2 on 2021/3/12.
- * https://github.com/githubhaohao/OpenGLCamera2
- * 最新文章首发于公众号：OpenGLCamera2，有疑问或者技术交流可以添加微信 OpenGLCamera2 ,领取视频教程, 拉你进技术交流群
- *
- * */
+/** 特效样例抽象基类：统一生命周期与渲染入口。 */
 
 #ifndef NDK_OPENGLES_3_0_GLSAMPLEBASE_H
 #define NDK_OPENGLES_3_0_GLSAMPLEBASE_H

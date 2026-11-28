@@ -1,11 +1,7 @@
 /**
- * CameraRenderContext.h
+ * CameraRenderContext.h —— 原生渲染上下文
  *
- * Owns the native render engine (GlesCameraRenderer) and the optional
- * example-mode filter. JNI bookkeeping has been removed: context lifetime is
- * now managed by the SWIG-facing CameraRenderer RAII class in ../api.
- *
- * Upstream: https://github.com/githubhaohao/OpenGLCamera2
+ * 持有 GlesCameraRenderer 与可选特效样例；生命周期由 SWIG 门面 CameraRenderer 管理。
  */
 #ifndef OPENGLCAMERA2_CORE_CAMERA_RENDER_CONTEXT_H
 #define OPENGLCAMERA2_CORE_CAMERA_RENDER_CONTEXT_H

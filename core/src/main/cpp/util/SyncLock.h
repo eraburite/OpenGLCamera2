@@ -1,6 +1,4 @@
-//
-// Created by OpenGLCamera2 on 2019/1/23.
-//
+/** 互斥锁 RAII 封装。 */
 
 #ifndef OPENGL_CAMERA2_MYLOCK_H
 #define OPENGL_CAMERA2_MYLOCK_H

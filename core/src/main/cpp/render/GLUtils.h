@@ -1,10 +1,4 @@
-/**
- *
- * Created by 公众号：OpenGLCamera2 on 2021/3/16.
- * https://github.com/githubhaohao/OpenGLCamera2
- * 最新文章首发于公众号：OpenGLCamera2，有疑问或者技术交流可以添加微信 OpenGLCamera2 ,领取视频教程, 拉你进技术交流群
- *
- * */
+/** GLES 着色器编译与链接工具声明。 */
 
 #ifndef _OPENGL_CAMERA2_GL_UTILS_H_
 #define _OPENGL_CAMERA2_GL_UTILS_H_

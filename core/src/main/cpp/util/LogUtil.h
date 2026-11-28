@@ -1,6 +1,4 @@
-//
-// Created by OpenGLCamera2 on 2019/1/14.
-//
+/** Android 日志封装。 */
 
 #ifndef OPENGL_CAMERA2_LOGUTIL_H
 #define OPENGL_CAMERA2_LOGUTIL_H
