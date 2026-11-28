@@ -37,12 +37,14 @@ GlesCameraRenderer::GlesCameraRenderer() :
         m_UTextureId(0),
         m_VTextureId(0),
         m_ExtRgbaTextureId(0),
+        m_AlgorithmTextureId(0),
         m_VertexCoorHandle(0),
         m_TextureCoorHandle(0),
         m_YTextureHandle(0),
         m_UTextureHandle(0),
         m_VTextureHandle(0),
         m_LutTextureHandle(0),
+        m_AlgorithmTextureHandle(0),
         m_TextureSizeHandle(0),
         m_OffsetHandle(0),
         m_TimeHandle(0),
@@ -54,8 +56,11 @@ GlesCameraRenderer::GlesCameraRenderer() :
     LOGCATE("GlesCameraRenderer::GlesCameraRenderer");
     m_isProgramChanged = false;
     m_IsUpdateExtTexture = false;
+    m_IsAlgorithmTextureDirty = false;
+    m_AlgorithmMode = false;
     m_pFragShaderBuf = nullptr;
     memset(&m_ExtRgbaImage, 0, sizeof(NativeImage));
+    memset(&m_AlgorithmImage, 0, sizeof(NativeImage));
 
 }
 
@@ -72,6 +77,7 @@ int GlesCameraRenderer::UnInit() {
     LOGCATE("GlesCameraRenderer::UnInit");
     NativeImageUtil::FreeNativeImage(&m_renderFrame);
     NativeImageUtil::FreeNativeImage(&m_ExtRgbaImage);
+    NativeImageUtil::FreeNativeImage(&m_AlgorithmImage);
     //DeleteTextures();
     //GLUtils::DeleteProgram(m_Program);
     //m_FragShaders.clear();
@@ -263,6 +269,13 @@ bool GlesCameraRenderer::DeleteTextures() {
         m_ExtRgbaTextureId = 0;
     }
 
+    if (m_AlgorithmTextureId) {
+        glActiveTexture(GL_TEXTURE4);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        glDeleteTextures(1, &m_AlgorithmTextureId);
+        m_AlgorithmTextureId = 0;
+    }
+
     return true;
 }
 
@@ -272,16 +285,15 @@ void GlesCameraRenderer::OnSurfaceCreated() {
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &nMaxTextureSize);
     LOGCATE("GlesCameraRenderer::OnSurfaceCreated GL_MAX_TEXTURE_SIZE = %d", nMaxTextureSize);
     ScopedLock lock(&m_ShaderBufLock);
-    if (m_pFragShaderBuf != nullptr) {
-        if (!CreateProgram(kVertexShader, m_pFragShaderBuf)) {
-            LOGCATE("GlesCameraRenderer::OnSurfaceCreated create program fail.");
-        }
-    } else {
-        if (!CreateProgram(kVertexShader, kFragmentShader0)) {
-            LOGCATE("GlesCameraRenderer::OnSurfaceCreated create program fail.");
-        }
+    if (!CreateProgram(kVertexShader, CurrentFragmentShader())) {
+        LOGCATE("GlesCameraRenderer::OnSurfaceCreated create program fail.");
     }
+}
 
+const char *GlesCameraRenderer::CurrentFragmentShader()
+{
+    if (m_AlgorithmMode) return kFragmentAlgorithmOutput;
+    return m_pFragShaderBuf != nullptr ? m_pFragShaderBuf : kFragmentShader0;
 }
 
 void GlesCameraRenderer::OnSurfaceChanged(int width, int height) {
@@ -298,6 +310,12 @@ void GlesCameraRenderer::OnDrawFrame() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glDisable(GL_CULL_FACE);
 
+    if (m_AlgorithmMode) {
+        // 算法已产出完整 RGBA：本后端只负责上传纹理并绘制一张全屏四边形。
+        DrawAlgorithmFrame();
+        return;
+    }
+
     if (!UpdateTextures() || !UseProgram()) {
         LOGCATE("GlesCameraRenderer::OnDrawFrame skip frame");
         return;
@@ -306,6 +324,61 @@ void GlesCameraRenderer::OnDrawFrame() {
     m_PeriodicFrameIndex++;
     m_FrameIndex++;
     //glDrawArrays(GL_TRIANGLES, 0, m_FragCoors.nCoorsCount);
+}
+
+void GlesCameraRenderer::SetAlgorithmMode(bool enabled) {
+    LOGCATE("GlesCameraRenderer::SetAlgorithmMode enabled=%d", enabled);
+    if (m_AlgorithmMode == enabled) return;
+    m_AlgorithmMode = enabled;
+    // 下一次绘制时按新模式重建 Program（算法输出使用独立的 RGBA 采样着色器）。
+    m_IsShaderChanged = true;
+}
+
+void GlesCameraRenderer::UpdateAlgorithmImage(NativeImage *pImage) {
+    if (pImage == nullptr || pImage->ppPlane[0] == nullptr) return;
+    ScopedLock lock(&m_SynLock);
+    if (m_AlgorithmImage.width != pImage->width ||
+        m_AlgorithmImage.height != pImage->height ||
+        m_AlgorithmImage.format != pImage->format) {
+        NativeImageUtil::FreeNativeImage(&m_AlgorithmImage);
+        m_AlgorithmImage.width = pImage->width;
+        m_AlgorithmImage.height = pImage->height;
+        m_AlgorithmImage.format = pImage->format;
+    }
+    NativeImageUtil::CopyNativeImage(pImage, &m_AlgorithmImage);
+    m_IsAlgorithmTextureDirty = true;
+}
+
+void GlesCameraRenderer::DrawAlgorithmFrame() {
+    {
+        ScopedLock lock(&m_SynLock);
+        if (m_IsAlgorithmTextureDirty && m_AlgorithmImage.ppPlane[0] != nullptr) {
+            if (m_AlgorithmTextureId) {
+                glActiveTexture(GL_TEXTURE4);
+                glDeleteTextures(1, &m_AlgorithmTextureId);
+            }
+            glActiveTexture(GL_TEXTURE4);
+            glGenTextures(1, &m_AlgorithmTextureId);
+            glBindTexture(GL_TEXTURE_2D, m_AlgorithmTextureId);
+            glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_AlgorithmImage.width, m_AlgorithmImage.height,
+                         0, GL_RGBA, GL_UNSIGNED_BYTE, m_AlgorithmImage.ppPlane[0]);
+            m_IsAlgorithmTextureDirty = false;
+        }
+    }
+
+    if (m_AlgorithmTextureId == 0 || !UseProgram()) {
+        LOGCATE("GlesCameraRenderer::DrawAlgorithmFrame skip frame");
+        return;
+    }
+
+    glActiveTexture(GL_TEXTURE4);
+    glBindTexture(GL_TEXTURE_2D, m_AlgorithmTextureId);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    m_FrameIndex++;
 }
 
 void GlesCameraRenderer::UpdateMVPMatrix(glm::mat4 &mat4Matrix, TransformMatrix &transformMatrix) {
@@ -370,7 +443,7 @@ GLuint GlesCameraRenderer::UseProgram() {
     ScopedLock lock(&m_ShaderBufLock);
     if (m_IsShaderChanged) {
         GLUtils::DeleteProgram(m_Program);
-        CreateProgram(kVertexShader, m_pFragShaderBuf);
+        CreateProgram(kVertexShader, CurrentFragmentShader());
         m_IsShaderChanged = false;
         m_isProgramChanged = true;
     }
@@ -391,7 +464,12 @@ GLuint GlesCameraRenderer::UseProgram() {
         glUniform1i(m_UTextureHandle, 1);
         glUniform1i(m_VTextureHandle, 2);
 
-        if (m_LutTextureHandle >= 0 && m_ExtRgbaTextureId) {
+        if (m_AlgorithmMode) {
+            // 算法结果纹理独占 unit 4，避免与 LUT/ASCII 的 unit 3 冲突。
+            if (m_AlgorithmTextureHandle >= 0) {
+                glUniform1i(m_AlgorithmTextureHandle, 4);
+            }
+        } else if (m_LutTextureHandle >= 0 && m_ExtRgbaTextureId) {
             glUniform1i(m_LutTextureHandle, 3);
         }
 
@@ -401,7 +479,8 @@ GLuint GlesCameraRenderer::UseProgram() {
         m_isProgramChanged = false;
     }
 
-    SetShaderProgramDynamicAttrib(m_ShaderIndex);
+    // 算法模式不套用任何滤镜动画，传 -1 走 default 分支只更新 MVP/texSize。
+    SetShaderProgramDynamicAttrib(m_AlgorithmMode ? -1 : m_ShaderIndex);
     return m_Program;
 }
 
@@ -420,6 +499,7 @@ GlesCameraRenderer::CreateProgram(const char *pVertexShaderSource, const char *p
     m_VTextureHandle = glGetUniformLocation(m_Program, "s_textureV");
 
     m_LutTextureHandle = glGetUniformLocation(m_Program, "s_LutTexture");
+    m_AlgorithmTextureHandle = glGetUniformLocation(m_Program, "s_algorithmTexture");
 
     m_TextureSizeHandle = glGetUniformLocation(m_Program, "texSize");
     m_OffsetHandle = glGetUniformLocation(m_Program, "u_offset");
@@ -539,6 +619,11 @@ void GlesCameraRenderer::SetShaderProgramDynamicAttrib(int shaderIndex) {
         GLfloat size[2];
         size[0] = m_renderFrame.width;
         size[1] = m_renderFrame.height;
+        if (m_AlgorithmMode) {
+            ScopedLock lock(&m_SynLock);
+            size[0] = m_AlgorithmImage.width;
+            size[1] = m_AlgorithmImage.height;
+        }
         glUniform2fv(m_TextureSizeHandle, 1, &size[0]);
     }
 
@@ -563,6 +648,8 @@ void GlesCameraRenderer::LoadLut(int index, NativeImage *pImage) {
 void GlesCameraRenderer::LoadShader(int shaderIndex, char *pShaderStr, int strLen) {
     LOGCATE("GlesCameraRenderer::LoadShader pShaderStr = %p, shaderIndex=%d", pShaderStr,
             shaderIndex);
+    // 切回滤镜模式：后续 UseProgram 会按 m_pFragShaderBuf 重建 Program。
+    m_AlgorithmMode = false;
     if (m_ShaderIndex != shaderIndex) {
         ScopedLock lock(&m_ShaderBufLock);
         if (m_pFragShaderBuf) {

@@ -47,6 +47,8 @@ public:
 
     void UpdateFrame(NativeImage *pImage) override;
     void LoadLut(int index, NativeImage *pImage) override;
+    void SetAlgorithmMode(bool enabled) override;
+    void UpdateAlgorithmImage(NativeImage *pImage) override;
     void LoadShader(int shaderIndex, char *pShaderStr, int strLen) override;
     void SetTransform(float translateX, float translateY, float scaleX, float scaleY,
                       int degree, int mirror) override;
@@ -68,13 +70,16 @@ private:
     float  GetFrameProgress();
     void   SetShaderProgramDynamicAttrib(int shaderIndex);
     GLuint UseProgram();
+    void   DrawAlgorithmFrame();
+    const char *CurrentFragmentShader();
 
     glm::mat4 m_MVPMatrix;
 
     GLuint m_YTextureId;
     GLuint m_UTextureId;
     GLuint m_VTextureId;
-    GLuint m_ExtRgbaTextureId;
+    GLuint m_ExtRgbaTextureId;   // LUT / ASCII 扩展纹理（unit 3）
+    GLuint m_AlgorithmTextureId; // 算法 RGBA 输出纹理（unit 4）
 
     GLuint m_Program;
     GLuint m_VertexShader;
@@ -87,6 +92,7 @@ private:
     GLint m_UTextureHandle;
     GLint m_VTextureHandle;
     GLint m_LutTextureHandle;
+    GLint m_AlgorithmTextureHandle;
 
     GLint m_ColorDriftHandle;
     GLint m_ScanLineJitterHandle;
@@ -102,9 +108,12 @@ private:
     int m_PeriodicFrameIndex;
     int m_FrameIndex;
     NativeImage m_ExtRgbaImage;
+    NativeImage m_AlgorithmImage;
     SyncLock m_SynLock;
 
     volatile bool m_IsUpdateExtTexture;
+    volatile bool m_IsAlgorithmTextureDirty;
+    volatile bool m_AlgorithmMode;
 
     char *m_pFragShaderBuf;
     SyncLock m_ShaderBufLock;

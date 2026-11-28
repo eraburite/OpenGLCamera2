@@ -32,6 +32,7 @@ int CameraRenderContext::UnInit()
     ReleaseAlgorithm(m_currentAlgorithm);
     ReleaseAlgorithm(m_previousAlgorithm);
     m_inAlgorithmMode = false;
+    if (m_renderBackend) m_renderBackend->SetAlgorithmMode(false);
     return m_renderBackend ? m_renderBackend->UnInit() : RENDER_OK;
 }
 
@@ -60,13 +61,14 @@ void CameraRenderContext::UpdateFrame(int format, uint8_t *pBuffer, int width, i
             break;
     }
 
+    // 原始帧始终投递给后端，保证从算法切回滤镜时不会用到过期帧。
+    if (m_renderBackend)
+    {
+        m_renderBackend->UpdateFrame(&nativeImage);
+    }
     if (m_inAlgorithmMode && m_currentAlgorithm)
     {
         m_currentAlgorithm->LoadImage(&nativeImage);
-    }
-    else if (m_renderBackend)
-    {
-        m_renderBackend->UpdateFrame(&nativeImage);
     }
 }
 
@@ -112,6 +114,7 @@ void CameraRenderContext::LoadShader(int shaderIndex, char *pShaderStr, int strL
 
     if (m_renderBackend)
     {
+        m_renderBackend->SetAlgorithmMode(false);
         m_renderBackend->LoadShader(shaderIndex, pShaderStr, strLen);
     }
 }
@@ -172,16 +175,21 @@ void CameraRenderContext::OnDrawFrame()
 {
     ReleaseAlgorithm(m_previousAlgorithm);
 
+    if (!m_renderBackend)
+    {
+        return;
+    }
+
     if (m_inAlgorithmMode && m_currentAlgorithm)
     {
-        m_currentAlgorithm->Init();
-        m_currentAlgorithm->SetTransformMatrix(m_transform);
-        m_currentAlgorithm->Draw(static_cast<int>(m_viewport.x), static_cast<int>(m_viewport.y));
+        // 算法只产出 RGBA NativeImage；上传纹理和绘制统一交给后端。
+        NativeImage *output = m_currentAlgorithm->Process();
+        if (output != nullptr)
+        {
+            m_renderBackend->UpdateAlgorithmImage(output);
+        }
     }
-    else if (m_renderBackend)
-    {
-        m_renderBackend->OnDrawFrame();
-    }
+    m_renderBackend->OnDrawFrame();
 }
 
 void CameraRenderContext::SelectAlgorithm(int algorithmId)
@@ -191,6 +199,11 @@ void CameraRenderContext::SelectAlgorithm(int algorithmId)
     m_previousAlgorithm = std::move(m_currentAlgorithm);
     m_currentAlgorithm = AlgorithmFactory::Create(algorithmId);
     m_inAlgorithmMode = static_cast<bool>(m_currentAlgorithm);
+
+    if (m_renderBackend)
+    {
+        m_renderBackend->SetAlgorithmMode(m_inAlgorithmMode);
+    }
 
     if (!m_currentAlgorithm)
     {

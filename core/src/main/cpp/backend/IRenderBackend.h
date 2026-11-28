@@ -30,6 +30,10 @@ public:
 
     virtual void UpdateFrame(NativeImage *pImage) = 0;
     virtual void LoadLut(int index, NativeImage *pImage) = 0;
+
+    /* 算法结果统一走这条入口：后端负责把 RGBA 上传为纹理并绘制。 */
+    virtual void SetAlgorithmMode(bool enabled) = 0;
+    virtual void UpdateAlgorithmImage(NativeImage *pImage) = 0;
     /* 后端相关：GLES 重建着色器程序，Vulkan 后续可映射为 pipeline 变体。 */
     virtual void LoadShader(int shaderIndex, char *pShaderStr, int strLen) = 0;
     virtual void SetTransform(float translateX, float translateY, float scaleX, float scaleY,

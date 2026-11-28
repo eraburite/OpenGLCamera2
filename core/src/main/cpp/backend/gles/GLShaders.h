@@ -945,4 +945,16 @@ static const char kFragmentShader23[] =
 		"        gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0);\n"
 		"    }\n"
 		"}";
+
+// 算法输出专用：采样算法产出的 RGBA 纹理，不再做 YUV 转换或滤镜计算。
+static const char kFragmentAlgorithmOutput[] =
+		"#version 100\n \
+    precision highp float; \
+    varying vec2 v_texcoord;\
+    uniform lowp sampler2D s_algorithmTexture;\
+    uniform vec2 texSize;\
+    void main() {\
+        gl_FragColor = texture2D(s_algorithmTexture, v_texcoord);\
+    }";
+
 #endif //_OPENGL_CAMERA2_GL_SHADER_H_

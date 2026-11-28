@@ -36,6 +36,18 @@ void VulkanRenderBackend::LoadLut(int index, NativeImage *pImage)
     WarnNotReady("LoadLut");
 }
 
+void VulkanRenderBackend::SetAlgorithmMode(bool enabled)
+{
+    (void) enabled;
+    WarnNotReady("SetAlgorithmMode");
+}
+
+void VulkanRenderBackend::UpdateAlgorithmImage(NativeImage *pImage)
+{
+    (void) pImage;
+    WarnNotReady("UpdateAlgorithmImage");
+}
+
 void VulkanRenderBackend::LoadShader(int shaderIndex, char *pShaderStr, int strLen)
 {
     (void) shaderIndex;

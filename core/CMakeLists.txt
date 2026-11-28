@@ -105,6 +105,7 @@ add_library(
         src/main/cpp/backend/vulkan/VulkanRenderBackend.cpp # Vulkan 后端占位
         src/main/cpp/context/CameraRenderContext.cpp        # 渲染编排上下文
         src/main/cpp/algorithm/AlgorithmFactory.cpp         # 算法工厂
+        src/main/cpp/algorithm/AlgorithmBase.cpp            # 算法公共像素处理（无 GL 依赖）
         src/main/cpp/algorithm/conveyor_belt/ConveyorBeltAlgorithm.cpp
         src/main/cpp/algorithm/blueline_challenge/BluelineChallengeAlgorithm.cpp
 )

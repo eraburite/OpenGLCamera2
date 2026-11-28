@@ -21,6 +21,8 @@ public:
 
     void UpdateFrame(NativeImage *pImage) override;
     void LoadLut(int index, NativeImage *pImage) override;
+    void SetAlgorithmMode(bool enabled) override;
+    void UpdateAlgorithmImage(NativeImage *pImage) override;
     void LoadShader(int shaderIndex, char *pShaderStr, int strLen) override;
     void SetTransform(float translateX, float translateY, float scaleX, float scaleY,
                       int degree, int mirror) override;
