@@ -1,7 +1,7 @@
-/** 传送带特效声明。 */
+/** 蓝线挑战特效声明。 */
 
-#ifndef NDK_OPENGLES_3_0_CONVEYORBELT_1_H
-#define NDK_OPENGLES_3_0_CONVEYORBELT_1_H
+#ifndef OPENGLCAMERA2_CORE_BLUE_LINE_CHALLENGE_ALGORITHM_H
+#define OPENGLCAMERA2_CORE_BLUE_LINE_CHALLENGE_ALGORITHM_H
 
 #include <detail/type_mat.hpp>
 #include <detail/type_mat4x4.hpp>
@@ -10,18 +10,19 @@
 #include <opencv2/core.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>
-#include "GLExampleBase.h"
+#include "GlAlgorithmBase.h"
 
 using namespace glm;
 
 #define BF_LOOP_COUNT 200
+#define BF_BANNER_HEIGHT 5
 
-class ConveyorBeltExample_1 : public GLExampleBase
+class BluelineChallengeAlgorithm : public GlAlgorithmBase
 {
 public:
-	ConveyorBeltExample_1();
+	BluelineChallengeAlgorithm();
 
-	virtual ~ConveyorBeltExample_1();
+	virtual ~BluelineChallengeAlgorithm();
 
 	virtual void LoadImage(NativeImage *pImage);
 
@@ -53,4 +54,4 @@ private:
 };
 
 
-#endif //NDK_OPENGLES_3_0_CONVEYORBELT_1_H
+#endif //OPENGLCAMERA2_CORE_BLUE_LINE_CHALLENGE_ALGORITHM_H

@@ -1,28 +1,27 @@
 /**
- * CameraRenderContext.h —— 原生渲染上下文
+ * CameraRenderContext.h —— 渲染编排上下文
  *
- * 持有 GlesCameraRenderer 与可选特效样例；生命周期由 SWIG 门面 CameraRenderer 管理。
+ * 只负责生命周期分发、帧投递与算法切换：具体绘制由 IRenderBackend 实现，
+ * 特效由 IFrameAlgorithm 策略实现。两者均通过工厂创建，便于后续接入 Vulkan。
  */
 #ifndef OPENGLCAMERA2_CORE_CAMERA_RENDER_CONTEXT_H
 #define OPENGLCAMERA2_CORE_CAMERA_RENDER_CONTEXT_H
 
 #include <cstdint>
-#include <GlesRenderer.h>
+#include <memory>
 #include <vec2.hpp>
-#include "GLExampleBase.h"
-
-#define GL_RENDER_TYPE   0
-#define CL_RENDER_TYPE   1
+#include "FrameTypes.h"
+#include "RenderBackend.h"
+#include "IFrameAlgorithm.h"
 
 #define PARAM_SET_SHADER_INDEX   201
-#define PARAM_SET_EXAMPLE        202
-
-using namespace glm;
+#define PARAM_SET_ALGORITHM      202
+#define PARAM_SET_EXAMPLE        PARAM_SET_ALGORITHM
 
 class CameraRenderContext
 {
 public:
-    explicit CameraRenderContext(int renderType = GL_RENDER_TYPE);
+    explicit CameraRenderContext(int renderType = RENDER_BACKEND_GLES);
     ~CameraRenderContext();
 
     int  Init(int initType);
@@ -40,15 +39,16 @@ public:
     void OnDrawFrame();
 
 private:
-    void CreateExample(int exampleIndex);
+    void SelectAlgorithm(int algorithmId);
+    static void ReleaseAlgorithm(std::unique_ptr<IFrameAlgorithm> &algorithm);
 
-    GlesRenderer *m_pRenderer;
-    GLExampleBase  *m_currentExample;
-    GLExampleBase  *m_previousExample;
-    volatile bool   m_inExampleMode;
+    std::unique_ptr<IRenderBackend>    m_renderBackend;
+    std::unique_ptr<IFrameAlgorithm>   m_currentAlgorithm;
+    std::unique_ptr<IFrameAlgorithm>   m_previousAlgorithm;
+    volatile bool                      m_inAlgorithmMode;
 
-    vec2            m_viewport;
-    TransformMatrix m_transform;
+    glm::vec2        m_viewport;
+    TransformMatrix  m_transform;
 };
 
 #endif // OPENGLCAMERA2_CORE_CAMERA_RENDER_CONTEXT_H

@@ -2,10 +2,10 @@
 
 #include <gtc/matrix_transform.hpp>
 #include <ImageDef.h>
-#include "ConveyorBeltExample_1.h"
+#include "ConveyorBeltAlgorithm.h"
 #include "GLUtils.h"
 
-ConveyorBeltExample_1::ConveyorBeltExample_1()
+ConveyorBeltAlgorithm::ConveyorBeltAlgorithm()
 {
 
 	m_MVPMatLoc = GL_NONE;
@@ -17,18 +17,18 @@ ConveyorBeltExample_1::ConveyorBeltExample_1()
 	m_loopCount = 0;
 }
 
-ConveyorBeltExample_1::~ConveyorBeltExample_1()
+ConveyorBeltAlgorithm::~ConveyorBeltAlgorithm()
 {
     NativeImageUtil::FreeNativeImage(&m_RenderImage);
     NativeImageUtil::FreeNativeImage(&m_SrcImage);
 }
 
-void ConveyorBeltExample_1::Init()
+void ConveyorBeltAlgorithm::Init()
 {
 	if(m_RenderImage.ppPlane[0] == nullptr || m_ProgramObj)
 		return;
 
-    LOGCATE("ConveyorBeltExample_1::Init");
+    LOGCATE("ConveyorBeltAlgorithm::Init");
 
     glGenTextures(1, &m_TextureId);
     glBindTexture(GL_TEXTURE_2D, m_TextureId);
@@ -72,7 +72,7 @@ void ConveyorBeltExample_1::Init()
 	}
 	else
 	{
-		LOGCATE("ConveyorBeltExample_1::OnSurfaceCreated create program fail");
+		LOGCATE("ConveyorBeltAlgorithm::OnSurfaceCreated create program fail");
 	}
 
     GLfloat verticesCoords[] = {
@@ -132,9 +132,9 @@ void ConveyorBeltExample_1::Init()
 
 }
 
-void ConveyorBeltExample_1::LoadImage(NativeImage *pImage)
+void ConveyorBeltAlgorithm::LoadImage(NativeImage *pImage)
 {
-    LOGCATE("ConveyorBeltExample_1::LoadImage pImage = %p,[w=%d,h=%d,f=%d]", pImage->ppPlane[0], pImage->width, pImage->height, pImage->format);
+    LOGCATE("ConveyorBeltAlgorithm::LoadImage pImage = %p,[w=%d,h=%d,f=%d]", pImage->ppPlane[0], pImage->width, pImage->height, pImage->format);
     unique_lock<mutex> lock(m_Lock);
     if(pImage && pImage->format == IMAGE_FORMAT_I420) {
         cv::Mat mati420 = cv::Mat(pImage->height * 3 / 2, pImage->width, CV_8UC1, pImage->ppPlane[0]);
@@ -167,18 +167,18 @@ void ConveyorBeltExample_1::LoadImage(NativeImage *pImage)
         cv::Mat matRgba = cv::Mat(m_SrcImage.height, m_SrcImage.width, CV_8UC4, m_SrcImage.ppPlane[0]);
 
         cv::cvtColor(mati420, matRgba, CV_YUV2RGBA_I420);
-        LOGCATE("ConveyorBeltExample_1::cvtColor");
+        LOGCATE("ConveyorBeltAlgorithm::cvtColor");
 	}
 }
 
-void ConveyorBeltExample_1::Draw(int width, int height)
+void ConveyorBeltAlgorithm::Draw(int width, int height)
 {
     glViewport(0, 0, width, height);
     glClearColor(1.0f,1.0f,1.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
 	if(m_ProgramObj == GL_NONE || m_TextureId == GL_NONE) return;
-    LOGCATE("ConveyorBeltExample_1::Draw[w, h]=[%d, %d]",width, height);
+    LOGCATE("ConveyorBeltAlgorithm::Draw[w, h]=[%d, %d]",width, height);
 
     UpdateMVPMatrix(m_MVPMatrix, m_TransformMatrix);
 
@@ -225,7 +225,7 @@ void ConveyorBeltExample_1::Draw(int width, int height)
     glBindVertexArray(GL_NONE);
 }
 
-void ConveyorBeltExample_1::Destroy()
+void ConveyorBeltAlgorithm::Destroy()
 {
 	if (m_ProgramObj)
 	{
@@ -236,20 +236,20 @@ void ConveyorBeltExample_1::Destroy()
 	}
 }
 
-void ConveyorBeltExample_1::SetTransformMatrix(TransformMatrix &transformMatrix)
+void ConveyorBeltAlgorithm::SetTransformMatrix(TransformMatrix &transformMatrix)
 {
-    LOGCATE("ConveyorBeltExample_1::SetTransformMatrix translateX = %f, translateY = %f, scaleX = %f, scaleY = %f, degree = %d, mirror = %d",
+    LOGCATE("ConveyorBeltAlgorithm::SetTransformMatrix translateX = %f, translateY = %f, scaleX = %f, scaleY = %f, degree = %d, mirror = %d",
             transformMatrix.translateX, transformMatrix.translateY, transformMatrix.scaleX, transformMatrix.scaleY, transformMatrix.degree, transformMatrix.mirror);
     m_TransformMatrix.degree = transformMatrix.degree;
     m_TransformMatrix.mirror = transformMatrix.mirror;
 }
 
-void ConveyorBeltExample_1::LoadMultiImageWithIndex(int index, NativeImage *pImage) {
-	LOGCATE("ConveyorBeltExample_1::LoadMultiImageWithIndex pImage = %p,[w=%d,h=%d,f=%d]", pImage->ppPlane[0], pImage->width, pImage->height, pImage->format);
+void ConveyorBeltAlgorithm::LoadMultiImageWithIndex(int index, NativeImage *pImage) {
+	LOGCATE("ConveyorBeltAlgorithm::LoadMultiImageWithIndex pImage = %p,[w=%d,h=%d,f=%d]", pImage->ppPlane[0], pImage->width, pImage->height, pImage->format);
 }
 
-void ConveyorBeltExample_1::UpdateMVPMatrix(mat4 &mat4Matrix, TransformMatrix &transformMatrix) {
-    LOGCATE("ConveyorBeltExample_1::UpdateMVPMatrix");
+void ConveyorBeltAlgorithm::UpdateMVPMatrix(mat4 &mat4Matrix, TransformMatrix &transformMatrix) {
+    LOGCATE("ConveyorBeltAlgorithm::UpdateMVPMatrix");
     float fFactorX = 1.0f;
     float fFactorY = 1.0f;
 
@@ -295,7 +295,7 @@ void ConveyorBeltExample_1::UpdateMVPMatrix(mat4 &mat4Matrix, TransformMatrix &t
     Model = glm::translate(Model,
                            glm::vec3(transformMatrix.translateX, transformMatrix.translateY, 0.0f));
 
-    LOGCATE("ConveyorBeltExample_1::UpdateMVPMatrix: rotate %d,%.2f,%0.5f,%0.5f,%0.5f,%0.5f,", transformMatrix.degree, fRotate,
+    LOGCATE("ConveyorBeltAlgorithm::UpdateMVPMatrix: rotate %d,%.2f,%0.5f,%0.5f,%0.5f,%0.5f,", transformMatrix.degree, fRotate,
             transformMatrix.translateX, transformMatrix.translateY,
             fFactorX * transformMatrix.scaleX, fFactorY * transformMatrix.scaleY);
 

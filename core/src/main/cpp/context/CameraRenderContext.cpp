@@ -1,229 +1,209 @@
 /**
- * CameraRenderContext.cpp —— 原生渲染上下文实现
+ * CameraRenderContext.cpp —— 渲染编排上下文实现
  *
- * 负责生命周期分发、帧数据投递、滤镜/LUT 加载与特效样例切换。
+ * 负责生命周期分发、帧数据投递、LUT/着色器加载与算法策略切换。
  */
 
-#include <GlesCameraRenderer.h>
-#include <LogUtil.h>
-#include <ConveyorBeltExample_1.h>
-#include <BluelineChallengeExample.h>
 #include "CameraRenderContext.h"
+#include "AlgorithmFactory.h"
+#include "LogUtil.h"
 
-CameraRenderContext::CameraRenderContext(int renderType) :
-		m_pRenderer(nullptr), m_currentExample(nullptr), m_previousExample(nullptr), m_inExampleMode(
-		false)
+CameraRenderContext::CameraRenderContext(int renderType)
+    : m_renderBackend(RenderBackendFactory::Create(renderType)),
+      m_currentAlgorithm(nullptr),
+      m_previousAlgorithm(nullptr),
+      m_inAlgorithmMode(false),
+      m_viewport(0, 0)
 {
-	switch (renderType)
-	{
-		case GL_RENDER_TYPE:
-			m_pRenderer = new GlesCameraRenderer();
-			break;
-		case CL_RENDER_TYPE:
-			break;
-		default:
-			m_pRenderer = new GlesCameraRenderer();
-	}
-
 }
 
 CameraRenderContext::~CameraRenderContext()
 {
-	if (m_pRenderer != NULL)
-	{
-		delete m_pRenderer;
-		m_pRenderer = NULL;
-	}
-
+    UnInit();
 }
 
 int CameraRenderContext::Init(int initType)
 {
-	return m_pRenderer->Init(initType);
+    return m_renderBackend ? m_renderBackend->Init(initType) : RENDER_ERROR;
 }
 
 int CameraRenderContext::UnInit()
 {
-	if(m_currentExample) {
-		delete m_currentExample;
-		m_currentExample = nullptr;
-	}
-
-	if(m_previousExample) {
-		delete m_previousExample;
-		m_previousExample = nullptr;
-	}
-	return m_pRenderer->UnInit();
+    ReleaseAlgorithm(m_currentAlgorithm);
+    ReleaseAlgorithm(m_previousAlgorithm);
+    m_inAlgorithmMode = false;
+    return m_renderBackend ? m_renderBackend->UnInit() : RENDER_OK;
 }
 
 void CameraRenderContext::UpdateFrame(int format, uint8_t *pBuffer, int width, int height)
 {
-	LOGCATE("CameraRenderContext::UpdateFrame format=%d, width=%d, height=%d, pData=%p",
-			format, width, height, pBuffer);
-	NativeImage nativeImage;
-	nativeImage.format = format;
-	nativeImage.width = width;
-	nativeImage.height = height;
-	nativeImage.ppPlane[0] = pBuffer;
+    LOGCATE("CameraRenderContext::UpdateFrame format=%d, width=%d, height=%d, pData=%p",
+            format, width, height, pBuffer);
 
-	switch (format)
-	{
-		case IMAGE_FORMAT_NV12:
-		case IMAGE_FORMAT_NV21:
-			nativeImage.ppPlane[1] = nativeImage.ppPlane[0] + width * height;
-			break;
-		case IMAGE_FORMAT_I420:
-			nativeImage.ppPlane[1] = nativeImage.ppPlane[0] + width * height;
-			nativeImage.ppPlane[2] = nativeImage.ppPlane[1] + width * height / 4;
-			break;
-		default:
-			break;
-	}
+    NativeImage nativeImage;
+    nativeImage.format = format;
+    nativeImage.width = width;
+    nativeImage.height = height;
+    nativeImage.ppPlane[0] = pBuffer;
 
-	if(m_inExampleMode && m_currentExample) {
-		m_currentExample->LoadImage(&nativeImage);
-	} else {
-		m_pRenderer->UpdateFrame(&nativeImage);
-	}
-}
+    switch (format)
+    {
+        case IMAGE_FORMAT_NV12:
+        case IMAGE_FORMAT_NV21:
+            nativeImage.ppPlane[1] = nativeImage.ppPlane[0] + width * height;
+            break;
+        case IMAGE_FORMAT_I420:
+            nativeImage.ppPlane[1] = nativeImage.ppPlane[0] + width * height;
+            nativeImage.ppPlane[2] = nativeImage.ppPlane[1] + width * height / 4;
+            break;
+        default:
+            break;
+    }
 
-void CameraRenderContext::SetTransform(float translateX, float translateY, float scaleX, float scaleY, int degree, int mirror)
-{
-	m_pRenderer->SetTransform(translateX, translateY, scaleX, scaleY, degree, mirror);
-
-	m_transform.translateX = translateX;
-	m_transform.translateY = translateY;
-	m_transform.scaleX = scaleX;
-	m_transform.scaleY = scaleY;
-	m_transform.degree = degree;
-	m_transform.mirror = mirror;
-}
-
-void CameraRenderContext::SetParam(int paramType, int param)
-{
-	LOGCATE("CameraRenderContext::SetParam paramType = %d, param = %d", paramType, param);
-	switch (paramType)
-	{
-		case PARAM_SET_EXAMPLE:
-			CreateExample(param);
-			break;
-		default:
-			break;
-	}
-
-}
-
-int CameraRenderContext::GetParam(int paramType)
-{
-	LOGCATE("CameraRenderContext::GetParam paramType = %d", paramType);
-	switch (paramType)
-	{
-		case PARAM_SET_SHADER_INDEX:
-			return m_pRenderer->GetShaderIndex();
-		default:
-			break;
-	}
-	return -1;
-}
-
-void CameraRenderContext::OnSurfaceCreated()
-{
-	m_pRenderer->OnSurfaceCreated();
-}
-
-void CameraRenderContext::OnSurfaceChanged(int width, int height)
-{
-	m_viewport = vec2(width, height);
-	m_pRenderer->OnSurfaceChanged(width, height);
-}
-
-void CameraRenderContext::OnDrawFrame()
-{
-	if(m_inExampleMode) {
-		if(m_previousExample) {
-			m_previousExample->Destroy();
-			delete m_previousExample;
-			m_previousExample = nullptr;
-		}
-
-		if(m_currentExample) {
-			m_currentExample->Init();
-			m_currentExample->SetTransformMatrix(m_transform);
-			m_currentExample->Draw(m_viewport.x, m_viewport.y);
-		}
-
-	}
-	else {
-		m_pRenderer->OnDrawFrame();
-	}
+    if (m_inAlgorithmMode && m_currentAlgorithm)
+    {
+        m_currentAlgorithm->LoadImage(&nativeImage);
+    }
+    else if (m_renderBackend)
+    {
+        m_renderBackend->UpdateFrame(&nativeImage);
+    }
 }
 
 void CameraRenderContext::LoadLut(int index, int format, int width, int height, uint8_t *pData)
 {
-	LOGCATE("CameraRenderContext::LoadLut index=%d, format=%d, width=%d, height=%d, pData=%p",
-			index, format, width, height, pData);
-	NativeImage nativeImage;
-	nativeImage.format = format;
-	nativeImage.width = width;
-	nativeImage.height = height;
-	nativeImage.ppPlane[0] = pData;
+    LOGCATE("CameraRenderContext::LoadLut index=%d, format=%d, width=%d, height=%d, pData=%p",
+            index, format, width, height, pData);
 
-	switch (format)
-	{
-		case IMAGE_FORMAT_NV12:
-		case IMAGE_FORMAT_NV21:
-			nativeImage.ppPlane[1] = nativeImage.ppPlane[0] + width * height;
-			break;
-		case IMAGE_FORMAT_I420:
-			nativeImage.ppPlane[1] = nativeImage.ppPlane[0] + width * height;
-			nativeImage.ppPlane[2] = nativeImage.ppPlane[1] + width * height / 4;
-			break;
-		default:
-			break;
-	}
+    NativeImage nativeImage;
+    nativeImage.format = format;
+    nativeImage.width = width;
+    nativeImage.height = height;
+    nativeImage.ppPlane[0] = pData;
 
-	m_pRenderer->LoadLut(index, &nativeImage);
+    switch (format)
+    {
+        case IMAGE_FORMAT_NV12:
+        case IMAGE_FORMAT_NV21:
+            nativeImage.ppPlane[1] = nativeImage.ppPlane[0] + width * height;
+            break;
+        case IMAGE_FORMAT_I420:
+            nativeImage.ppPlane[1] = nativeImage.ppPlane[0] + width * height;
+            nativeImage.ppPlane[2] = nativeImage.ppPlane[1] + width * height / 4;
+            break;
+        default:
+            break;
+    }
+
+    if (m_renderBackend)
+    {
+        m_renderBackend->LoadLut(index, &nativeImage);
+    }
 }
 
 void CameraRenderContext::LoadShader(int shaderIndex, char *pShaderStr, int strLen)
 {
-	LOGCATE("CameraRenderContext::LoadShader shaderIndex = %d, pShaderStr = %s, strLen = %d", shaderIndex, pShaderStr, strLen);
+    LOGCATE("CameraRenderContext::LoadShader shaderIndex = %d, pShaderStr = %s, strLen = %d",
+            shaderIndex, pShaderStr, strLen);
 
-    if(m_inExampleMode) {
-        m_inExampleMode = false;
-		if(m_previousExample) {
-			m_previousExample->Destroy();
-			delete m_previousExample;
-			m_previousExample = nullptr;
-		}
+    ReleaseAlgorithm(m_currentAlgorithm);
+    ReleaseAlgorithm(m_previousAlgorithm);
+    m_inAlgorithmMode = false;
 
-		if(m_currentExample) {
-			m_currentExample->Destroy();
-			delete m_currentExample;
-			m_currentExample = nullptr;
-		}
+    if (m_renderBackend)
+    {
+        m_renderBackend->LoadShader(shaderIndex, pShaderStr, strLen);
     }
-	m_pRenderer->LoadShader(shaderIndex, pShaderStr, strLen);
-
 }
 
-void CameraRenderContext::CreateExample(int exampleIndex) {
-	LOGCATE("CameraRenderContext:CreateExample exampleIndex=%d", exampleIndex);
-	m_previousExample = m_currentExample;
-	switch (exampleIndex) {
-		case SAMPLE_TYPE_KEY_CONVEYOR_BELT:
-			m_currentExample = new ConveyorBeltExample_1();
-			break;
-		case SAMPLE_TYPE_KEY_BLUE_LINE_CHALLENGE:
-			m_currentExample = new BluelineChallengeExample();
-			break;
-		default:
-			m_currentExample = nullptr;
-			break;
-	}
+void CameraRenderContext::SetTransform(float translateX, float translateY, float scaleX, float scaleY,
+                                       int degree, int mirror)
+{
+    if (m_renderBackend)
+    {
+        m_renderBackend->SetTransform(translateX, translateY, scaleX, scaleY, degree, mirror);
+    }
 
-	if(m_currentExample != nullptr) m_inExampleMode = true;
+    m_transform.translateX = translateX;
+    m_transform.translateY = translateY;
+    m_transform.scaleX = scaleX;
+    m_transform.scaleY = scaleY;
+    m_transform.degree = degree;
+    m_transform.mirror = mirror;
 }
 
+void CameraRenderContext::SetParam(int paramType, int param)
+{
+    LOGCATE("CameraRenderContext::SetParam paramType = %d, param = %d", paramType, param);
+    if (paramType == PARAM_SET_ALGORITHM)
+    {
+        SelectAlgorithm(param);
+    }
+}
 
+int CameraRenderContext::GetParam(int paramType)
+{
+    LOGCATE("CameraRenderContext::GetParam paramType = %d", paramType);
+    if (paramType == PARAM_SET_SHADER_INDEX && m_renderBackend)
+    {
+        return m_renderBackend->GetShaderIndex();
+    }
+    return -1;
+}
 
+void CameraRenderContext::OnSurfaceCreated()
+{
+    if (m_renderBackend)
+    {
+        m_renderBackend->OnSurfaceCreated();
+    }
+}
+
+void CameraRenderContext::OnSurfaceChanged(int width, int height)
+{
+    m_viewport = glm::vec2(width, height);
+    if (m_renderBackend)
+    {
+        m_renderBackend->OnSurfaceChanged(width, height);
+    }
+}
+
+void CameraRenderContext::OnDrawFrame()
+{
+    ReleaseAlgorithm(m_previousAlgorithm);
+
+    if (m_inAlgorithmMode && m_currentAlgorithm)
+    {
+        m_currentAlgorithm->Init();
+        m_currentAlgorithm->SetTransformMatrix(m_transform);
+        m_currentAlgorithm->Draw(static_cast<int>(m_viewport.x), static_cast<int>(m_viewport.y));
+    }
+    else if (m_renderBackend)
+    {
+        m_renderBackend->OnDrawFrame();
+    }
+}
+
+void CameraRenderContext::SelectAlgorithm(int algorithmId)
+{
+    LOGCATE("CameraRenderContext::SelectAlgorithm algorithmId=%d", algorithmId);
+    ReleaseAlgorithm(m_previousAlgorithm);
+    m_previousAlgorithm = std::move(m_currentAlgorithm);
+    m_currentAlgorithm = AlgorithmFactory::Create(algorithmId);
+    m_inAlgorithmMode = static_cast<bool>(m_currentAlgorithm);
+
+    if (!m_currentAlgorithm)
+    {
+        ReleaseAlgorithm(m_previousAlgorithm);
+    }
+}
+
+void CameraRenderContext::ReleaseAlgorithm(std::unique_ptr<IFrameAlgorithm> &algorithm)
+{
+    if (!algorithm)
+    {
+        return;
+    }
+    algorithm->Destroy();
+    algorithm.reset();
+}

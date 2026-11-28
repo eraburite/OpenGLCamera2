@@ -12,7 +12,7 @@
 #include <GLES3/gl3.h>
 #include "ImageDef.h"
 #include "SyncLock.h"
-#include "GlesRenderer.h"
+#include "IRenderBackend.h"
 
 /* 需要特殊处理的着色器槽位（与 RenderConstants.java 保持同步）。 */
 #define SPLIT_SCREEN_SHADER_INDEX     13
@@ -36,7 +36,7 @@
 #define MAX_FRAME_NUM  30
 #define SKIP_FRAME_NUM 5
 
-class GlesCameraRenderer : public GlesRenderer
+class GlesCameraRenderer : public IRenderBackend
 {
 public:
     GlesCameraRenderer();

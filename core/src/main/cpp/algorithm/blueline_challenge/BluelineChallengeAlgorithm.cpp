@@ -2,10 +2,10 @@
 
 #include <gtc/matrix_transform.hpp>
 #include <ImageDef.h>
-#include "BluelineChallengeExample.h"
+#include "BluelineChallengeAlgorithm.h"
 #include "GLUtils.h"
 
-BluelineChallengeExample::BluelineChallengeExample()
+BluelineChallengeAlgorithm::BluelineChallengeAlgorithm()
 {
 
 	m_MVPMatLoc = GL_NONE;
@@ -17,18 +17,18 @@ BluelineChallengeExample::BluelineChallengeExample()
 	m_loopCount = 0;
 }
 
-BluelineChallengeExample::~BluelineChallengeExample()
+BluelineChallengeAlgorithm::~BluelineChallengeAlgorithm()
 {
     NativeImageUtil::FreeNativeImage(&m_RenderImage);
     NativeImageUtil::FreeNativeImage(&m_SrcImage);
 }
 
-void BluelineChallengeExample::Init()
+void BluelineChallengeAlgorithm::Init()
 {
 	if(m_RenderImage.ppPlane[0] == nullptr || m_ProgramObj)
 		return;
 
-    LOGCATE("BluelineChallengeExample::Init");
+    LOGCATE("BluelineChallengeAlgorithm::Init");
 
     glGenTextures(1, &m_TextureId);
     glBindTexture(GL_TEXTURE_2D, m_TextureId);
@@ -78,7 +78,7 @@ void BluelineChallengeExample::Init()
 	}
 	else
 	{
-		LOGCATE("BluelineChallengeExample::OnSurfaceCreated create program fail");
+		LOGCATE("BluelineChallengeAlgorithm::OnSurfaceCreated create program fail");
 	}
 
     GLfloat verticesCoords[] = {
@@ -138,9 +138,9 @@ void BluelineChallengeExample::Init()
 
 }
 
-void BluelineChallengeExample::LoadImage(NativeImage *pImage)
+void BluelineChallengeAlgorithm::LoadImage(NativeImage *pImage)
 {
-    LOGCATE("BluelineChallengeExample::LoadImage pImage = %p,[w=%d,h=%d,f=%d]", pImage->ppPlane[0], pImage->width, pImage->height, pImage->format);
+    LOGCATE("BluelineChallengeAlgorithm::LoadImage pImage = %p,[w=%d,h=%d,f=%d]", pImage->ppPlane[0], pImage->width, pImage->height, pImage->format);
     unique_lock<mutex> lock(m_Lock);
     if(pImage && pImage->format == IMAGE_FORMAT_I420) {
         cv::Mat mati420 = cv::Mat(pImage->height * 3 / 2, pImage->width, CV_8UC1, pImage->ppPlane[0]);
@@ -173,18 +173,18 @@ void BluelineChallengeExample::LoadImage(NativeImage *pImage)
         cv::Mat matRgba = cv::Mat(m_SrcImage.height, m_SrcImage.width, CV_8UC4, m_SrcImage.ppPlane[0]);
 
         cv::cvtColor(mati420, matRgba, CV_YUV2RGBA_I420);
-        LOGCATE("BluelineChallengeExample::cvtColor");
+        LOGCATE("BluelineChallengeAlgorithm::cvtColor");
 	}
 }
 
-void BluelineChallengeExample::Draw(int width, int height)
+void BluelineChallengeAlgorithm::Draw(int width, int height)
 {
     glViewport(0, 0, width, height);
     glClearColor(1.0f,1.0f,1.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
 	if(m_ProgramObj == GL_NONE || m_TextureId == GL_NONE) return;
-    LOGCATE("BluelineChallengeExample::Draw[w, h]=[%d, %d]",width, height);
+    LOGCATE("BluelineChallengeAlgorithm::Draw[w, h]=[%d, %d]",width, height);
 
     UpdateMVPMatrix(m_MVPMatrix, m_TransformMatrix);
 
@@ -201,7 +201,7 @@ void BluelineChallengeExample::Draw(int width, int height)
     m_frameIndex = m_frameIndex % m_bannerNum;
 	float offset = m_frameIndex * 1.0f / m_bannerNum;
 	int pixelOffset = (m_bannerNum - m_frameIndex) * BF_BANNER_HEIGHT;
-    LOGCATE("BluelineChallengeExample::Draw[offset, pixelOffset]=[%.4f, %d]", offset, pixelOffset);
+    LOGCATE("BluelineChallengeAlgorithm::Draw[offset, pixelOffset]=[%.4f, %d]", offset, pixelOffset);
     memcpy(m_RenderImage.ppPlane[0], m_SrcImage.ppPlane[0], m_RenderImage.width * pixelOffset * 4);
 
     glActiveTexture(GL_TEXTURE0);
@@ -223,7 +223,7 @@ void BluelineChallengeExample::Draw(int width, int height)
     m_frameIndex ++;
 }
 
-void BluelineChallengeExample::Destroy()
+void BluelineChallengeAlgorithm::Destroy()
 {
 	if (m_ProgramObj)
 	{
@@ -234,20 +234,20 @@ void BluelineChallengeExample::Destroy()
 	}
 }
 
-void BluelineChallengeExample::SetTransformMatrix(TransformMatrix &transformMatrix)
+void BluelineChallengeAlgorithm::SetTransformMatrix(TransformMatrix &transformMatrix)
 {
-    LOGCATE("BluelineChallengeExample::SetTransformMatrix translateX = %f, translateY = %f, scaleX = %f, scaleY = %f, degree = %d, mirror = %d",
+    LOGCATE("BluelineChallengeAlgorithm::SetTransformMatrix translateX = %f, translateY = %f, scaleX = %f, scaleY = %f, degree = %d, mirror = %d",
             transformMatrix.translateX, transformMatrix.translateY, transformMatrix.scaleX, transformMatrix.scaleY, transformMatrix.degree, transformMatrix.mirror);
     m_TransformMatrix.degree = transformMatrix.degree;
     m_TransformMatrix.mirror = transformMatrix.mirror;
 }
 
-void BluelineChallengeExample::LoadMultiImageWithIndex(int index, NativeImage *pImage) {
-	LOGCATE("BluelineChallengeExample::LoadMultiImageWithIndex pImage = %p,[w=%d,h=%d,f=%d]", pImage->ppPlane[0], pImage->width, pImage->height, pImage->format);
+void BluelineChallengeAlgorithm::LoadMultiImageWithIndex(int index, NativeImage *pImage) {
+	LOGCATE("BluelineChallengeAlgorithm::LoadMultiImageWithIndex pImage = %p,[w=%d,h=%d,f=%d]", pImage->ppPlane[0], pImage->width, pImage->height, pImage->format);
 }
 
-void BluelineChallengeExample::UpdateMVPMatrix(mat4 &mat4Matrix, TransformMatrix &transformMatrix) {
-    LOGCATE("BluelineChallengeExample::UpdateMVPMatrix");
+void BluelineChallengeAlgorithm::UpdateMVPMatrix(mat4 &mat4Matrix, TransformMatrix &transformMatrix) {
+    LOGCATE("BluelineChallengeAlgorithm::UpdateMVPMatrix");
     float fFactorX = 1.0f;
     float fFactorY = 1.0f;
 
@@ -293,7 +293,7 @@ void BluelineChallengeExample::UpdateMVPMatrix(mat4 &mat4Matrix, TransformMatrix
     Model = glm::translate(Model,
                            glm::vec3(transformMatrix.translateX, transformMatrix.translateY, 0.0f));
 
-    LOGCATE("BluelineChallengeExample::UpdateMVPMatrix: rotate %d,%.2f,%0.5f,%0.5f,%0.5f,%0.5f,", transformMatrix.degree, fRotate,
+    LOGCATE("BluelineChallengeAlgorithm::UpdateMVPMatrix: rotate %d,%.2f,%0.5f,%0.5f,%0.5f,%0.5f,", transformMatrix.degree, fRotate,
             transformMatrix.translateX, transformMatrix.translateY,
             fFactorX * transformMatrix.scaleX, fFactorY * transformMatrix.scaleY);
 

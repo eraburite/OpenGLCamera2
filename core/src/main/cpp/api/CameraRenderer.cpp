@@ -8,7 +8,7 @@
 #include "CameraRenderContext.h"
 
 CameraRenderer::CameraRenderer()
-    : m_pContext(new CameraRenderContext(GL_RENDER_TYPE))
+    : m_pContext(new CameraRenderContext(RENDER_BACKEND_GLES))
 {
 }
 
