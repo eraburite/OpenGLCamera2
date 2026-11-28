@@ -1,5 +1,5 @@
-#ifndef _BYTE_FLOW_GL_SHADER_H_
-#define _BYTE_FLOW_GL_SHADER_H_
+#ifndef _OPENGL_CAMERA2_GL_SHADER_H_
+#define _OPENGL_CAMERA2_GL_SHADER_H_
 
 static const char kVertexShader[] =
 		"#version 100\n"
@@ -945,4 +945,4 @@ static const char kFragmentShader23[] =
 		"        gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0);\n"
 		"    }\n"
 		"}";
-#endif //_BYTE_FLOW_GL_SHADER_H_
+#endif //_OPENGL_CAMERA2_GL_SHADER_H_

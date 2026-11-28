@@ -1,19 +1,21 @@
 /**
  *
- * Created by 公众号：字节流动 on 2021/3/16.
+ * Created by 公众号：OpenGLCamera2 on 2021/3/16.
  * https://github.com/githubhaohao/OpenGLCamera2
- * 最新文章首发于公众号：字节流动，有疑问或者技术交流可以添加微信 Byte-Flow ,领取视频教程, 拉你进技术交流群
+ * 最新文章首发于公众号：OpenGLCamera2，有疑问或者技术交流可以添加微信 OpenGLCamera2 ,领取视频教程, 拉你进技术交流群
  *
  * */
 
-#ifndef _BYTE_FLOW_GL_UTILS_H_
-#define _BYTE_FLOW_GL_UTILS_H_
+#ifndef _OPENGL_CAMERA2_GL_UTILS_H_
+#define _OPENGL_CAMERA2_GL_UTILS_H_
 
 #include <GLES3/gl3.h>
 #include <string>
 #include <glm.hpp>
 
-#define MATH_PI 3.141592653
+#ifndef MATH_PI
+#define MATH_PI 3.1415926535897932384626433832802
+#endif
 
 class GLUtils {
 public:
@@ -87,4 +89,4 @@ public:
 
 };
 
-#endif // _BYTE_FLOW_GL_UTILS_H_
+#endif // _OPENGL_CAMERA2_GL_UTILS_H_

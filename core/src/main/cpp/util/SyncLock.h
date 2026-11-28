@@ -1,9 +1,9 @@
 //
-// Created by ByteFlow on 2019/1/23.
+// Created by OpenGLCamera2 on 2019/1/23.
 //
 
-#ifndef BYTEFLOW_MYLOCK_H
-#define BYTEFLOW_MYLOCK_H
+#ifndef OPENGL_CAMERA2_MYLOCK_H
+#define OPENGL_CAMERA2_MYLOCK_H
 
 #include <pthread.h>
 
@@ -60,10 +60,10 @@ private:
 
 };
 
-class ByteFlowLock
+class ScopedLock
 {
 public:
-	ByteFlowLock(SyncLock *pLock) :
+	ScopedLock(SyncLock *pLock) :
 			m_pLock(pLock)
 	{
 		if (pLock != NULL)
@@ -72,7 +72,7 @@ public:
 		}
 	}
 
-	~ByteFlowLock()
+	~ScopedLock()
 	{
 		if (m_pLock != NULL)
 		{
@@ -85,4 +85,4 @@ private:
 	SyncLock *m_pLock;
 };
 
-#endif //BYTEFLOW_MYLOCK_H
+#endif //OPENGL_CAMERA2_MYLOCK_H

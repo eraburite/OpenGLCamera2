@@ -6,10 +6,10 @@
 
 | 项 | 值 |
 | --- | --- |
-| 版本 | SWIG 4.2.0 (Windows x64) |
-| 来源 | `D:\Tools\swig`（`/d/Tools/swig/dist/bin/swig.exe`） |
-| 运行时依赖 | `bin/pcre2-8.dll`（复制自 `D:\Tools\pcre2\dist\bin`，否则报 0xC0000135） |
-| 库文件 | `Lib/`（SWIG 自带的 `.swg` / `.i` 库，`-SWIG_LIB` 指向此处） |
+| 版本 | SWIG 4.2.0（Windows x64） |
+| 来源 | `D:\Tools\swig` |
+| 运行时依赖 | `bin/pcre2-8.dll`（缺失会导致 0xC0000135） |
+| 库文件 | `Lib/`（通过 `SWIG_LIB` 环境变量指向） |
 
 目录结构：
 
@@ -17,31 +17,32 @@
 tools/swig/
 ├── bin/
 │   ├── swig.exe          # SWIG 4.2.0 可执行文件
-│   └── pcre2-8.dll       # 正则运行时（必须与该 exe 同目录）
-└── Lib/                  # SWIG 库文件（778 个）
+│   └── pcre2-8.dll       # 正则运行时，必须与 exe 同目录
+└── Lib/                  # SWIG 自带库文件
 ```
 
 ## 在工程中的使用
 
-`app/CMakeLists.txt` 在 **configure 阶段** 调用该 SWIG：
+`core/CMakeLists.txt` 在 **configure 阶段** 调用该 SWIG：
 
-- 输入：`app/src/main/cpp/swig/GLESRender.i`
-- 输出 C++：`app/.cxx/<build>/<abi>/GLESRender_wrap.cxx`（编译进 `libbyteflow_render.so`）
-- 输出 Java：`app/src/main/java/com/whiteraburt/camera2/render/GLESRender.java` 与 `GLESRenderJNI.java`
+- 输入：`core/src/main/cpp/api/CameraRenderer.i`
+- 输出 C++：`core/.cxx/<build>/<abi>/CameraRenderer_wrap.cxx`（编译进 `libopenglcamera2_render.so`）
+- 输出 Java：`core/src/main/java/com/openglcamera2/core/render/` 下的
+  `CameraRenderer.java`、`CameraRenderApi.java`、`CameraRenderApiJNI.java`
 
-Kotlin/Java 侧通过 `ByteFlowRender` 的 `native_*` 方法间接使用 SWIG 代理，详见
-`app/src/main/cpp/swig/GLESRender.i` 与 `架构与核心设计说明书.md`。
+Java 侧只依赖 `CameraRenderer` 与 `RenderConstants`，具体 JNI 导出由 SWIG 生成，详见
+`core/src/main/cpp/api/CameraRenderer.i` 与 `架构与核心设计说明书.md`。
 
 ## 手动重新生成
 
 ```bat
 set SWIG_LIB=%~dp0swig\Lib
 tools\swig\bin\swig.exe -java -c++ ^
-  -package com.byteflow.openglcamera2.render ^
-  -Iapp\src\main\cpp\swig ^
-  -o app\.cxx\swig_gen\GLESRender_wrap.cxx ^
-  -outdir app\src\main\java\com\whiteraburt\camera2\render ^
-  app\src\main\cpp\swig\GLESRender.i
+  -package com.openglcamera2.core.render ^
+  -Icore\src\main\cpp\api ^
+  -o core\.cxx\swig_gen\CameraRenderer_wrap.cxx ^
+  -outdir core\src\main\java\com\openglcamera2\core\render ^
+  core\src\main\cpp\api\CameraRenderer.i
 ```
 
 正常构建无需手动执行——Gradle 触发 CMake configure 时会自动生成。

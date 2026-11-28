@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.byteflow.openglcamera2"
+    namespace "com.openglcamera2.app"
     compileSdkVersion 34
     defaultConfig {
-        applicationId "com.byteflow.openglcamera2"
+        applicationId "com.openglcamera2.app"
         minSdkVersion 21
         targetSdkVersion 34
         versionCode 1
@@ -21,7 +21,7 @@ android {
 }
 
 dependencies {
-    // The rendering engine, JNI bridge, shaders and OpenCV libs all come from :core.
+    // 渲染引擎、JNI 桥接、着色器与 OpenCV 库全部由 :core 提供。
     implementation project(':core')
 
     implementation 'androidx.appcompat:appcompat:1.2.0'

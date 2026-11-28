@@ -1,7 +1,7 @@
 apply plugin: 'com.android.library'
 
 android {
-    namespace "com.byteflow.core"
+    namespace "com.openglcamera2.core"
     compileSdkVersion 34
 
     defaultConfig {
@@ -37,33 +37,32 @@ android {
 
     libraryVariants.all { variant ->
         variant.outputs.all { output ->
-            // Deterministic AAR name: core-<version>.aar
-            outputFileName = "byteflow-core-${variant.buildType.name}.aar"
+            // 固定 AAR 命名：openglcamera2-core-<buildType>.aar
+            outputFileName = "openglcamera2-core-${variant.buildType.name}.aar"
         }
     }
 }
 
 dependencies {
-    // The core Java API is plain Java (only System.loadLibrary); keep it free
-    // of Android framework dependencies so the plain-JAR artifact stays portable.
+    // 对外 Java API 只依赖 System.loadLibrary，不引入 Android 框架类，
+    // 这样 apiJar 才能作为纯 Java 构件被独立引用。
 }
 
 /**
- * Plain Java API JAR.
+ * 纯 Java API JAR。
  *
- * Contains only the SWIG-generated Java proxies under com.byteflow.core.render.
- * No Android classes, no resources, no native .so -- suitable for non-Android
- * consumers that provide their own native library, or for API documentation.
+ * 只包含 com.openglcamera2.core.render 下 SWIG 生成的代理类与常量类；
+ * 不含 Android 类、资源或 .so，可用于 API 文档/独立 Java 调用方。
  *
- * Usage:  ./gradlew :core:apiJar
- * Output: core/build/libs/byteflow-core-api.jar
+ * 用法：./gradlew :core:apiJar
+ * 输出：core/build/libs/openglcamera2-core-api.jar
  */
 task apiJar(type: Jar, dependsOn: 'compileDebugJavaWithJavac') {
-    archiveFileName = 'byteflow-core-api.jar'
+    archiveFileName = 'openglcamera2-core-api.jar'
     destinationDirectory = file("$buildDir/libs")
     from("$buildDir/intermediates/javac/debug/compileDebugJavaWithJavac/classes")
-    include 'com/byteflow/core/render/**'
+    include 'com/openglcamera2/core/render/**'
     exclude '**/R.class', '**/BuildConfig.class'
-    description = 'Packages the plain-Java SWIG API into a standalone JAR.'
+    description = '将 SWIG 生成的纯 Java API 打包为独立 JAR。'
     group = 'build'
 }

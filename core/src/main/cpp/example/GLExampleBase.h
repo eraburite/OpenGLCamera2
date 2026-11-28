@@ -1,8 +1,8 @@
 /**
  *
- * Created by 公众号：字节流动 on 2021/3/12.
+ * Created by 公众号：OpenGLCamera2 on 2021/3/12.
  * https://github.com/githubhaohao/OpenGLCamera2
- * 最新文章首发于公众号：字节流动，有疑问或者技术交流可以添加微信 Byte-Flow ,领取视频教程, 拉你进技术交流群
+ * 最新文章首发于公众号：OpenGLCamera2，有疑问或者技术交流可以添加微信 OpenGLCamera2 ,领取视频教程, 拉你进技术交流群
  *
  * */
 
@@ -12,17 +12,19 @@
 #include "stdint.h"
 #include <GLES3/gl3.h>
 #include <ImageDef.h>
-#include <ByteFlowDef.h>
+#include <CameraFrameDef.h>
 #include "thread"
 
-//For PI define
+// 统一 PI 定义，避免与 GLUtils.h 重复定义。
+#ifndef MATH_PI
 #define MATH_PI 3.1415926535897932384626433832802
+#endif
 
 #define SAMPLE_TYPE                             300
 #define SAMPLE_TYPE_KEY_CONVEYOR_BELT           SAMPLE_TYPE
 #define SAMPLE_TYPE_KEY_BLUE_LINE_CHALLENGE     SAMPLE_TYPE + 1
 
-#define DEFAULT_OGL_ASSETS_DIR "/sdcard/Android/data/com.byteflow.app/files/Download"
+#define DEFAULT_OGL_ASSETS_DIR "/sdcard/Android/data/com.openglcamera2.app/files/Download"
 
 using namespace std;
 

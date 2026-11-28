@@ -1,27 +1,26 @@
-# CMake for the :core native library (libbyteflow_render.so)
+# :core 原生渲染库（libopenglcamera2_render.so）
 #
-# Owns the entire rendering engine plus its third-party dependencies (glm,
-# OpenCV headers / prebuilt .so). SWIG generates the JNI bridge and the Java
-# API proxies at configure time so Gradle can compile Java in the same pass.
+# 这里集中管理渲染引擎与三方依赖（GLM、OpenCV 头文件/预编译 .so）。
+# CMake 配置阶段调用 SWIG 生成 JNI 桥接和 Java API，Gradle 同轮编译 Java。
 
 cmake_minimum_required(VERSION 3.4.1)
+project(openglcamera2_core CXX)
 
-# The bundled libopencv_java3.so was built with an old NDK and emits linker
-# warnings about local symbols in the global symbol table. AGP 8.x passes
-# -Wl,--fatal-warnings by default; relax it so the legacy prebuilt can link.
+# 预编译 OpenCV .so 由旧 NDK 构建，会产生 local symbol 链接警告；
+# AGP 8.x 默认把警告视为错误，这里显式放宽以保证可链接。
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--no-fatal-warnings")
 
 # =====================================================================
-# SWIG code generation (configure time)
+# SWIG：配置期生成 JNI wrapper 与 Java 代理
 # =====================================================================
 set(SWIG_TOOL_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../tools/swig")
 set(SWIG_EXECUTABLE "${SWIG_TOOL_ROOT}/bin/swig.exe")
 set(SWIG_LIB_DIR    "${SWIG_TOOL_ROOT}/Lib")
 
-set(SWIG_IFACE      "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/api/GLESRender.i")
+set(SWIG_IFACE      "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/api/CameraRenderer.i")
 set(SWIG_INC_DIR    "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/api")
-set(SWIG_JAVA_OUT   "${CMAKE_CURRENT_SOURCE_DIR}/src/main/java/com/byteflow/core/render")
-set(SWIG_WRAP_CPP   "${CMAKE_CURRENT_BINARY_DIR}/GLESRender_wrap.cxx")
+set(SWIG_JAVA_OUT   "${CMAKE_CURRENT_SOURCE_DIR}/src/main/java/com/openglcamera2/core/render")
+set(SWIG_WRAP_CPP   "${CMAKE_CURRENT_BINARY_DIR}/CameraRenderer_wrap.cxx")
 
 if(NOT EXISTS "${SWIG_EXECUTABLE}")
     message(FATAL_ERROR "Bundled SWIG not found: ${SWIG_EXECUTABLE}")
@@ -33,7 +32,7 @@ execute_process(
     COMMAND "${CMAKE_COMMAND}" -E env "SWIG_LIB=${SWIG_LIB_DIR}"
             "${SWIG_EXECUTABLE}"
             -java -c++
-            -package com.byteflow.core.render
+            -package com.openglcamera2.core.render
             -I"${SWIG_INC_DIR}"
             -o "${SWIG_WRAP_CPP}"
             -outdir "${SWIG_JAVA_OUT}"
@@ -55,8 +54,7 @@ set_source_files_properties("${SWIG_WRAP_CPP}" PROPERTIES GENERATED TRUE)
 # =====================================================================
 # Native library
 # =====================================================================
-# Third-party headers are isolated under cpp/thirdparty; the prebuilt OpenCV
-# .so lives in core/src/main/jniLibs and is also shipped in the AAR.
+# 三方头文件隔离在 cpp/thirdparty；预编译 OpenCV .so 放 jniLibs，随 AAR 分发。
 include_directories(
         src/main/cpp/api
         src/main/cpp/render
@@ -68,13 +66,13 @@ include_directories(
 )
 
 add_library(
-        byteflow_render
+        openglcamera2_render
         SHARED
-        "${SWIG_WRAP_CPP}"                       # SWIG-generated JNI bridge
-        src/main/cpp/api/ByteFlowRenderer.cpp    # RAII facade
-        src/main/cpp/render/GLByteFlowRender.cpp
+        "${SWIG_WRAP_CPP}"                            # SWIG 生成的 JNI 桥接
+        src/main/cpp/api/CameraRenderer.cpp           # RAII 门面
+        src/main/cpp/render/GlesCameraRenderer.cpp    # OpenGL ES 渲染实现
         src/main/cpp/render/GLUtils.cpp
-        src/main/cpp/context/RenderContext.cpp
+        src/main/cpp/context/CameraRenderContext.cpp  # 渲染上下文 / 模式分发
         src/main/cpp/example/ConveyorBeltExample_1.cpp
         src/main/cpp/example/BluelineChallengeExample.cpp
 )
@@ -86,7 +84,7 @@ set_target_properties(opencv_java3 PROPERTIES IMPORTED_LOCATION
         ${CMAKE_SOURCE_DIR}/src/main/jniLibs/${ANDROID_ABI}/libopencv_java3.so)
 
 target_link_libraries(
-        byteflow_render
+        openglcamera2_render
         ${log-lib}
         GLESv3
         android
