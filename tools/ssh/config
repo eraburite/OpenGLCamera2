@@ -1,0 +1,12 @@
+# Optional SSH alias for GitHub over port 443 through an HTTP CONNECT proxy.
+# Usage (from the repository root):
+#   ssh -F tools/ssh/config github-via-proxy
+#   git -c core.sshCommand="ssh -F tools/ssh/config" push github-via-proxy main
+#
+# If you copy this block into ~/.ssh/config, replace the relative script path
+# below with an absolute path to tools/proxy_tunnel.py.
+Host github-via-proxy
+    HostName ssh.github.com
+    Port 443
+    User git
+    ProxyCommand python tools/proxy_tunnel.py %h %p
