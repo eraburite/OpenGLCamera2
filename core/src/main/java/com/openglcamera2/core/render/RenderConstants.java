@@ -16,6 +16,7 @@ public final class RenderConstants {
     public static final int IMAGE_FORMAT_NV21 = 0x02;
     public static final int IMAGE_FORMAT_NV12 = 0x03;
     public static final int IMAGE_FORMAT_I420 = 0x04;
+    public static final int IMAGE_FORMAT_RGB = 0x05;
 
     /** 渲染后端（对应 common/FrameTypes.h）。 */
     public static final int RENDER_BACKEND_GLES = 0;

@@ -26,6 +26,21 @@
 #define FIREWORKS_SHADER_INDEX        32
 #define SHAKE_SHADER_INDEX            33
 
+/* 图像像素格式（与 Java RenderConstants.IMAGE_FORMAT_* 同源）。 */
+#define IMAGE_FORMAT_RGBA             0x01
+#define IMAGE_FORMAT_NV21             0x02
+#define IMAGE_FORMAT_NV12             0x03
+#define IMAGE_FORMAT_I420             0x04
+#define IMAGE_FORMAT_RGB              0x05
+
+/* 渲染后端类型（与 Java RenderConstants.RENDER_BACKEND_* 同源）。 */
+#define RENDER_BACKEND_GLES           0
+#define RENDER_BACKEND_VULKAN         1
+
+/* 算法标识（与 Java RenderConstants.EXAMPLE_KEY_* 同源）。 */
+#define ALGORITHM_CONVEYOR_BELT_ID    300
+#define ALGORITHM_BLUE_LINE_ID        (300 + 1)
+
 /* 跨层参数协议（与 Java RenderConstants 同源）。 */
 #define PARAM_SET_SHADER_INDEX        201
 #define PARAM_SET_ALGORITHM           202

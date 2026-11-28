@@ -10,12 +10,9 @@
 #include "sys/stat.h"
 #include "stdint.h"
 #include "LogUtil.h"
+#include "configure.h"
 
-#define IMAGE_FORMAT_RGBA           0x01
-#define IMAGE_FORMAT_NV21           0x02
-#define IMAGE_FORMAT_NV12           0x03
-#define IMAGE_FORMAT_I420           0x04
-#define IMAGE_FORMAT_RGB            0x05
+/* 像素格式常量由 CMake 生成的 configure.h 提供，与 Java RenderConstants 同源。 */
 
 #define IMAGE_FORMAT_RGBA_EXT       "RGB32"
 #define IMAGE_FORMAT_NV21_EXT       "NV21"

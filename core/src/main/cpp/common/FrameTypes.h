@@ -10,18 +10,15 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <cstring>
+#include "configure.h"
 
 #define RENDER_OK     0
 #define RENDER_ERROR -1
 
-/* 后端类型：数值与 Java 侧 RenderConstants 中的语义保持一致。 */
-#define RENDER_BACKEND_GLES    0
-#define RENDER_BACKEND_VULKAN  1
-
-/* 算法标识：数值与 Java 侧 EXAMPLE_KEY_* 常量保持一致。 */
+/* 后端类型与算法标识均由 CMake 生成的 configure.h 提供，与 Java RenderConstants 同源。 */
 enum FrameAlgorithmId {
-    ALGORITHM_CONVEYOR_BELT       = 300,
-    ALGORITHM_BLUE_LINE_CHALLENGE = 301
+    ALGORITHM_CONVEYOR_BELT       = ALGORITHM_CONVEYOR_BELT_ID,
+    ALGORITHM_BLUE_LINE_CHALLENGE = ALGORITHM_BLUE_LINE_ID
 };
 
 // for YUV420p_I420

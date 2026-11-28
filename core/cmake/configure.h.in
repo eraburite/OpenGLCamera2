@@ -26,6 +26,21 @@
 #define FIREWORKS_SHADER_INDEX        @OC2_SHADER_FIREWORKS@
 #define SHAKE_SHADER_INDEX            @OC2_SHADER_SHAKE@
 
+/* 图像像素格式（与 Java RenderConstants.IMAGE_FORMAT_* 同源）。 */
+#define IMAGE_FORMAT_RGBA             @OC2_FORMAT_RGBA@
+#define IMAGE_FORMAT_NV21             @OC2_FORMAT_NV21@
+#define IMAGE_FORMAT_NV12             @OC2_FORMAT_NV12@
+#define IMAGE_FORMAT_I420             @OC2_FORMAT_I420@
+#define IMAGE_FORMAT_RGB              @OC2_FORMAT_RGB@
+
+/* 渲染后端类型（与 Java RenderConstants.RENDER_BACKEND_* 同源）。 */
+#define RENDER_BACKEND_GLES           @OC2_BACKEND_GLES@
+#define RENDER_BACKEND_VULKAN         @OC2_BACKEND_VULKAN@
+
+/* 算法标识（与 Java RenderConstants.EXAMPLE_KEY_* 同源）。 */
+#define ALGORITHM_CONVEYOR_BELT_ID    @OC2_EXAMPLE_TYPE@
+#define ALGORITHM_BLUE_LINE_ID        (@OC2_EXAMPLE_TYPE@ + 1)
+
 /* 跨层参数协议（与 Java RenderConstants 同源）。 */
 #define PARAM_SET_SHADER_INDEX        @OC2_PARAM_SET_SHADER_INDEX@
 #define PARAM_SET_ALGORITHM           @OC2_PARAM_SET_EXAMPLE@
