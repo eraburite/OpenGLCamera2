@@ -36,6 +36,16 @@ int CameraRenderContext::UnInit()
     return m_renderBackend ? m_renderBackend->UnInit() : RENDER_OK;
 }
 
+void CameraRenderContext::SetNativeWindow(void *pWindow)
+{
+    if (m_renderBackend) m_renderBackend->SetNativeWindow(pWindow);
+}
+
+void CameraRenderContext::OnSurfaceDestroyed()
+{
+    if (m_renderBackend) m_renderBackend->OnSurfaceDestroyed();
+}
+
 void CameraRenderContext::UpdateFrame(int format, uint8_t *pBuffer, int width, int height)
 {
     LOGCATE("CameraRenderContext::UpdateFrame format=%d, width=%d, height=%d, pData=%p",

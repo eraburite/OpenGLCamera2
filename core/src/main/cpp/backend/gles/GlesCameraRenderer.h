@@ -45,6 +45,9 @@ public:
     int  Init(int initType) override;
     int  UnInit() override;
 
+    void SetNativeWindow(void *pWindow) override;
+    void OnSurfaceDestroyed() override;
+
     void UpdateFrame(NativeImage *pImage) override;
     void LoadLut(int index, NativeImage *pImage) override;
     void SetAlgorithmMode(bool enabled) override;

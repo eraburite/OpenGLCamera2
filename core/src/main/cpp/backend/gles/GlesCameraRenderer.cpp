@@ -90,6 +90,14 @@ int GlesCameraRenderer::UnInit() {
     return 0;
 }
 
+void GlesCameraRenderer::SetNativeWindow(void *pWindow) {
+    (void) pWindow; // EGL 上下文由 GLSurfaceView 持有，后端无需 ANativeWindow。
+}
+
+void GlesCameraRenderer::OnSurfaceDestroyed() {
+    // GLSurfaceView 自行管理 EGL 表面生命周期。
+}
+
 void GlesCameraRenderer::UpdateFrame(NativeImage *pImage) {
     LOGCATE("GlesCameraRenderer::UpdateFrame");
     if (pImage == nullptr) return;

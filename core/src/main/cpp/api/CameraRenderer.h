@@ -15,7 +15,9 @@ class CameraRenderContext;
 class CameraRenderer
 {
 public:
+    /* renderType: RENDER_BACKEND_GLES / RENDER_BACKEND_VULKAN */
     CameraRenderer();
+    explicit CameraRenderer(int renderType);
     ~CameraRenderer();
 
     CameraRenderer(const CameraRenderer &) = delete;
@@ -24,6 +26,10 @@ public:
     /* 生命周期 */
     int  Init(int initType = 0);
     int  UnInit();
+
+    /* Vulkan 后端需要绑定原生 Surface；GLES 后端忽略该调用。 */
+    void AttachSurface(void *pSurface);
+    void DetachSurface();
 
     /* 帧输入与资源加载 */
     void UpdateFrame(int format, uint8_t *pBuffer, int width, int height);

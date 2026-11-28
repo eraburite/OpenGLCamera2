@@ -49,7 +49,11 @@ public class CameraRenderer {
   }
 
   public CameraRenderer() {
-    this(CameraRenderApiJNI.new_CameraRenderer(), true);
+    this(CameraRenderApiJNI.new_CameraRenderer__SWIG_0(), true);
+  }
+
+  public CameraRenderer(int renderType) {
+    this(CameraRenderApiJNI.new_CameraRenderer__SWIG_1(renderType), true);
   }
 
   public int init(int initType) {
@@ -62,6 +66,14 @@ public class CameraRenderer {
 
   public int release() {
     return CameraRenderApiJNI.CameraRenderer_release(swigCPtr, this);
+  }
+
+  public void attachSurface(Object pSurface) {
+    CameraRenderApiJNI.CameraRenderer_attachSurface(swigCPtr, this, pSurface);
+  }
+
+  public void detachSurface() {
+    CameraRenderApiJNI.CameraRenderer_detachSurface(swigCPtr, this);
   }
 
   public void submitFrame(int format, byte[] pBuffer, int width, int height) {

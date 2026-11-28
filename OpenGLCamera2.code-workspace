@@ -19,6 +19,10 @@
     {
       "name": "GLSL Shaders",
       "path": "core/src/main/assets/shaders"
+    },
+    {
+      "name": "Vulkan Shaders",
+      "path": "core/src/main/cpp/backend/vulkan/shaders"
     }
   ],
   "settings": {
@@ -31,6 +35,8 @@
     },
     "files.associations": {
       "*.glsl": "glsl",
+      "*.vert": "glsl",
+      "*.frag": "glsl",
       "*.h": "c",
       "*.inl": "cpp"
     },
@@ -47,6 +53,7 @@
       "${workspaceFolder}/core/src/main/cpp/backend",
       "${workspaceFolder}/core/src/main/cpp/backend/gles",
       "${workspaceFolder}/core/src/main/cpp/backend/vulkan",
+      "${workspaceFolder}/core/src/main/cpp/backend/vulkan/shaders",
       "${workspaceFolder}/core/src/main/cpp/algorithm",
       "${workspaceFolder}/core/src/main/cpp/algorithm/conveyor_belt",
       "${workspaceFolder}/core/src/main/cpp/algorithm/blueline_challenge",

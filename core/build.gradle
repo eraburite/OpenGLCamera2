@@ -5,7 +5,8 @@ android {
     compileSdkVersion 34
 
     defaultConfig {
-        minSdkVersion 21
+        // Vulkan 动态库自 API 24 起由系统提供；GLES 后端仍保持原有逻辑。
+        minSdkVersion 24
         targetSdkVersion 34
 
         ndk {

@@ -1,23 +1,27 @@
 /**
- * VulkanRenderBackend.h —— Vulkan 后端预留实现
+ * VulkanRenderBackend.h —— Vulkan 渲染后端
  *
- * 当前仅提供与 IRenderBackend 对齐的空实现，保证工厂可创建且不会因
- * Vulkan SDK 缺失影响默认构建。后续只需要在此文件所在目录填充真正的
- * Instance/Device/Pipeline/Swapchain 逻辑。
+ * 与 GLES 后端实现同一份 IRenderBackend 契约：算法只投递 RGBA NativeImage，
+ * 本后端负责创建 swapchain、纹理、描述符与图形管线，并把该纹理绘制到窗口。
+ * Vulkan 对象全部藏在 Impl 中，避免公共头暴露 NDK/SDK 的 Vulkan 类型。
  */
 #ifndef OPENGLCAMERA2_CORE_VULKAN_RENDER_BACKEND_H
 #define OPENGLCAMERA2_CORE_VULKAN_RENDER_BACKEND_H
 
+#include <memory>
 #include "IRenderBackend.h"
 
 class VulkanRenderBackend : public IRenderBackend
 {
 public:
-    VulkanRenderBackend() = default;
-    ~VulkanRenderBackend() override = default;
+    VulkanRenderBackend();
+    ~VulkanRenderBackend() override;
 
     int  Init(int initType) override;
     int  UnInit() override;
+
+    void SetNativeWindow(void *pWindow) override;
+    void OnSurfaceDestroyed() override;
 
     void UpdateFrame(NativeImage *pImage) override;
     void LoadLut(int index, NativeImage *pImage) override;
@@ -33,6 +37,10 @@ public:
     void OnSurfaceCreated() override;
     void OnSurfaceChanged(int width, int height) override;
     void OnDrawFrame() override;
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> m_pImpl;
 };
 
 #endif // OPENGLCAMERA2_CORE_VULKAN_RENDER_BACKEND_H

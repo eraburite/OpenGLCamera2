@@ -28,6 +28,10 @@ public:
     virtual int  Init(int initType) = 0;
     virtual int  UnInit() = 0;
 
+    /* Vulkan 等基于窗口系统的后端需要原生窗口；GLES 后端为空实现。 */
+    virtual void SetNativeWindow(void *pWindow) = 0;
+    virtual void OnSurfaceDestroyed() = 0;
+
     virtual void UpdateFrame(NativeImage *pImage) = 0;
     virtual void LoadLut(int index, NativeImage *pImage) = 0;
 

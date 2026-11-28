@@ -16,6 +16,10 @@ public final class RenderConstants {
     public static final int IMAGE_FORMAT_NV12 = 0x03;
     public static final int IMAGE_FORMAT_I420 = 0x04;
 
+    /** 渲染后端（对应 common/FrameTypes.h）。 */
+    public static final int RENDER_BACKEND_GLES = 0;
+    public static final int RENDER_BACKEND_VULKAN = 1;
+
     /** 参数类型（对应 context/CameraRenderContext.h）。 */
     public static final int PARAM_SET_SHADER_INDEX = 201;
     public static final int PARAM_SET_EXAMPLE = 202;

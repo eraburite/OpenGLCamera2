@@ -27,6 +27,9 @@ public:
     int  Init(int initType);
     int  UnInit();
 
+    void SetNativeWindow(void *pWindow);
+    void OnSurfaceDestroyed();
+
     void UpdateFrame(int format, uint8_t *pBuffer, int width, int height);
     void LoadLut(int index, int format, int width, int height, uint8_t *pData);
     void LoadShader(int shaderIndex, char *pShaderStr, int strLen);

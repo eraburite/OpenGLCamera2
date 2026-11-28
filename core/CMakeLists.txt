@@ -84,6 +84,7 @@ include_directories(
         src/main/cpp/backend
         src/main/cpp/backend/gles
         src/main/cpp/backend/vulkan
+        src/main/cpp/backend/vulkan/shaders
         src/main/cpp/algorithm
         src/main/cpp/algorithm/conveyor_belt
         src/main/cpp/algorithm/blueline_challenge
@@ -102,7 +103,7 @@ add_library(
         src/main/cpp/backend/RenderBackendFactory.cpp       # 后端工厂
         src/main/cpp/backend/gles/GlesCameraRenderer.cpp    # GLES 后端
         src/main/cpp/backend/gles/GLUtils.cpp
-        src/main/cpp/backend/vulkan/VulkanRenderBackend.cpp # Vulkan 后端占位
+        src/main/cpp/backend/vulkan/VulkanRenderBackend.cpp # Vulkan 后端（RGBA 直绘）
         src/main/cpp/context/CameraRenderContext.cpp        # 渲染编排上下文
         src/main/cpp/algorithm/AlgorithmFactory.cpp         # 算法工厂
         src/main/cpp/algorithm/AlgorithmBase.cpp            # 算法公共像素处理（无 GL 依赖）

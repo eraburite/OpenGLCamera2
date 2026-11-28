@@ -14,11 +14,14 @@ public class CameraRenderApiJNI {
         System.loadLibrary("openglcamera2_render");
     }
 
-  public final static native long new_CameraRenderer();
+  public final static native long new_CameraRenderer__SWIG_0();
+  public final static native long new_CameraRenderer__SWIG_1(int jarg1);
   public final static native void delete_CameraRenderer(long jarg1);
   public final static native int CameraRenderer_init__SWIG_0(long jarg1, CameraRenderer jarg1_, int jarg2);
   public final static native int CameraRenderer_init__SWIG_1(long jarg1, CameraRenderer jarg1_);
   public final static native int CameraRenderer_release(long jarg1, CameraRenderer jarg1_);
+  public final static native void CameraRenderer_attachSurface(long jarg1, CameraRenderer jarg1_, Object jarg2);
+  public final static native void CameraRenderer_detachSurface(long jarg1, CameraRenderer jarg1_);
   public final static native void CameraRenderer_submitFrame(long jarg1, CameraRenderer jarg1_, int jarg2, byte[] jarg3, int jarg4, int jarg5);
   public final static native void CameraRenderer_loadLut(long jarg1, CameraRenderer jarg1_, int jarg2, int jarg3, int jarg4, int jarg5, byte[] jarg6);
   public final static native void CameraRenderer_loadShader(long jarg1, CameraRenderer jarg1_, int jarg2, String jarg3);

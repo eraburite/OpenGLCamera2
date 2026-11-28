@@ -6,6 +6,7 @@
 %module CameraRenderApi
 
 %{
+#include <android/native_window_jni.h>
 #include "CameraRenderer.h"
 %}
 
@@ -18,6 +19,8 @@
 %rename(setTransform)     CameraRenderer::SetTransform;
 %rename(setParam)         CameraRenderer::SetParamInt;
 %rename(getParam)         CameraRenderer::GetParamInt;
+%rename(attachSurface)    CameraRenderer::AttachSurface;
+%rename(detachSurface)    CameraRenderer::DetachSurface;
 %rename(onSurfaceCreated) CameraRenderer::OnSurfaceCreated;
 %rename(onSurfaceChanged) CameraRenderer::OnSurfaceChanged;
 %rename(drawFrame)        CameraRenderer::OnDrawFrame;
@@ -66,6 +69,24 @@
         JCALL2(ReleaseStringUTFChars, jenv, $input, $1);
     }
 }
+
+/* Surface <-> ANativeWindow：Java API 只暴露 Object，保持 API JAR 不依赖 Android 类型。 */
+%typemap(jni)    void *SURFACE "jobject"
+%typemap(jtype)  void *SURFACE "Object"
+%typemap(jstype) void *SURFACE "Object"
+%typemap(javain) void *SURFACE "$javainput"
+
+%typemap(in) void *SURFACE {
+    $1 = ANativeWindow_fromSurface(jenv, $input);
+}
+
+%typemap(freearg) void *SURFACE {
+    if ($1) {
+        ANativeWindow_release(static_cast<ANativeWindow *>($1));
+    }
+}
+
+%apply void *SURFACE { void *pSurface };
 
 %pragma(java) jniclasscode=%{
     static {

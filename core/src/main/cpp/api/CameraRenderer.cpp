@@ -6,9 +6,15 @@
  */
 #include "CameraRenderer.h"
 #include "CameraRenderContext.h"
+#include "FrameTypes.h"
 
 CameraRenderer::CameraRenderer()
-    : m_pContext(new CameraRenderContext(RENDER_BACKEND_GLES))
+    : CameraRenderer(RENDER_BACKEND_GLES)
+{
+}
+
+CameraRenderer::CameraRenderer(int renderType)
+    : m_pContext(new CameraRenderContext(renderType))
 {
 }
 
@@ -26,6 +32,16 @@ int CameraRenderer::Init(int initType)
 int CameraRenderer::UnInit()
 {
     return m_pContext ? m_pContext->UnInit() : 0;
+}
+
+void CameraRenderer::AttachSurface(void *pSurface)
+{
+    if (m_pContext) m_pContext->SetNativeWindow(pSurface);
+}
+
+void CameraRenderer::DetachSurface()
+{
+    if (m_pContext) m_pContext->OnSurfaceDestroyed();
 }
 
 void CameraRenderer::UpdateFrame(int format, uint8_t *pBuffer, int width, int height)
