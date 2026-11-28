@@ -32,8 +32,7 @@ import java.util.concurrent.TimeUnit;
 
 public class Camera2Wrapper {
     private static final String TAG = "Camera2Wrapper";
-    private static final int DEFAULT_CAMERA_ID = 1;
-    private final float THRESHOLD = 0.001f;
+    private static final float THRESHOLD = 0.001f;
 
     private Camera2FrameCallback mCamera2FrameCallback;
     private Context mContext;
@@ -45,7 +44,6 @@ public class Camera2Wrapper {
     private String mCameraId;
     private String[] mSupportCameraIds;
     private ImageReader mPreviewImageReader, mCaptureImageReader;
-    private Integer mSensorOrientation;
 
     private Semaphore mCameraLock = new Semaphore(1);
     private Size mDefaultPreviewSize = new Size(1280, 720);
@@ -101,13 +99,21 @@ public class Camera2Wrapper {
         mCameraManager = (CameraManager) mContext.getSystemService(Context.CAMERA_SERVICE);
         try {
             mSupportCameraIds = mCameraManager.getCameraIdList();
-            if (checkCameraIdSupport(String.valueOf(DEFAULT_CAMERA_ID))) {
-            } else {
-                throw new AndroidRuntimeException("Don't support the camera id: " + DEFAULT_CAMERA_ID);
+            if (mSupportCameraIds == null || mSupportCameraIds.length == 0) {
+                throw new AndroidRuntimeException("No camera available on this device.");
             }
-            mCameraId = String.valueOf(DEFAULT_CAMERA_ID);
+            // 优先选择后置摄像头，查找失败时回退到第一台可用设备，
+            // 避免依赖写死的 camera id（部分设备没有 id=1）。
+            mCameraId = mSupportCameraIds[0];
+            for (String id : mSupportCameraIds) {
+                CameraCharacteristics characteristics = mCameraManager.getCameraCharacteristics(id);
+                Integer facing = characteristics.get(CameraCharacteristics.LENS_FACING);
+                if (facing != null && facing == CameraCharacteristics.LENS_FACING_BACK) {
+                    mCameraId = id;
+                    break;
+                }
+            }
             getCameraInfo(mCameraId);
-
         } catch (CameraAccessException e) {
             e.printStackTrace();
         }
@@ -172,43 +178,11 @@ public class Camera2Wrapper {
                 mPictureSize = sameRatioSize;
             }
         }
-        mSensorOrientation = characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION);
-        Log.d(TAG, "initCamera2Wrapper() called mSensorOrientation = " + mSensorOrientation);
-
-    }
-
-    private boolean checkCameraIdSupport(String cameraId) {
-        boolean isSupported = false;
-        for (String id: mSupportCameraIds) {
-            if (cameraId.equals(id)) {
-                isSupported = true;
-            }
-        }
-        return isSupported;
     }
 
     public void startCamera() {
         startBackgroundThread();
         if (mPreviewImageReader == null && mPreviewSize != null) {
-            mPreviewImageReader = ImageReader.newInstance(mPreviewSize.getWidth(), mPreviewSize.getHeight(), ImageFormat.YUV_420_888, 2);
-            mPreviewImageReader.setOnImageAvailableListener(mOnPreviewImageAvailableListener, mBackgroundHandler);
-            mPreviewSurface = mPreviewImageReader.getSurface();
-        }
-
-        if (mCaptureImageReader == null && mPictureSize != null) {
-            mCaptureImageReader = ImageReader.newInstance(mPictureSize.getWidth(), mPictureSize.getHeight(), ImageFormat.YUV_420_888, 2);
-            mCaptureImageReader.setOnImageAvailableListener(mOnCaptureImageAvailableListener, mBackgroundHandler);
-        }
-
-        openCamera();
-    }
-
-    public void startCamera(SurfaceTexture previewSurfaceTex) {
-        startBackgroundThread();
-        if (previewSurfaceTex != null) {
-            previewSurfaceTex.setDefaultBufferSize(mPreviewSize.getWidth(), mPreviewSize.getHeight());
-            mPreviewSurface = new Surface(previewSurfaceTex);
-        } else {
             mPreviewImageReader = ImageReader.newInstance(mPreviewSize.getWidth(), mPreviewSize.getHeight(), ImageFormat.YUV_420_888, 2);
             mPreviewImageReader.setOnImageAvailableListener(mOnPreviewImageAvailableListener, mBackgroundHandler);
             mPreviewSurface = mPreviewImageReader.getSurface();
@@ -438,20 +412,6 @@ public class Camera2Wrapper {
         }
     }
 
-    public void setDefaultPreviewSize(Size size) {
-        if (size != null && size.getWidth() * size.getHeight() > 0) {
-            mDefaultPreviewSize = size;
-            getCameraInfo(mCameraId);
-        }
-    }
-
-    public void setDefaultCaptureSize(Size size) {
-        if (size != null && size.getWidth() * size.getHeight() > 0) {
-            mDefaultCaptureSize = size;
-            getCameraInfo(mCameraId);
-        }
-    }
-
     public String getCameraId() {
         return mCameraId;
     }
@@ -474,9 +434,5 @@ public class Camera2Wrapper {
 
     public Size getPictureSize() {
         return mPictureSize;
-    }
-
-    public Integer getSensorOrientation() {
-        return mSensorOrientation;
     }
 }

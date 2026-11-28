@@ -45,7 +45,6 @@ import java.util.List;
 
 import static android.opengl.GLSurfaceView.RENDERMODE_WHEN_DIRTY;
 import static com.openglcamera2.core.render.RenderConstants.ASCII_SHADER_SLOT;
-import static com.openglcamera2.core.render.RenderConstants.EXAMPLE_KEY_CONVEYOR_BELT;
 import static com.openglcamera2.core.render.RenderConstants.EXAMPLE_TYPE;
 import static com.openglcamera2.core.render.RenderConstants.IMAGE_FORMAT_I420;
 import static com.openglcamera2.core.render.RenderConstants.LUT_A_SHADER_SLOT;
@@ -80,14 +79,9 @@ public class MainActivity extends BaseRenderActivity implements Camera2FrameCall
         setContentView(R.layout.activity_main);
 
         FloatingActionButton fab = (FloatingActionButton) findViewById(R.id.fab);
-        fab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-//                Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
-//                        .setAction("Action", null).show();
-                if (mCamera2Wrapper != null) {
-                    mCamera2Wrapper.capture();
-                }
+        fab.setOnClickListener(view -> {
+            if (mCamera2Wrapper != null) {
+                mCamera2Wrapper.capture();
             }
         });
 
@@ -112,7 +106,11 @@ public class MainActivity extends BaseRenderActivity implements Camera2FrameCall
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         if (requestCode == CAMERA_PERMISSION_REQUEST_CODE) {
             if (hasPermissionsGranted(REQUEST_PERMISSIONS)) {
-                //mCamera2Wrapper.startCamera();
+                mCamera2Wrapper.startCamera();
+                updateTransformMatrix(mCamera2Wrapper.getCameraId());
+                if (mSurfaceViewRoot != null) {
+                    updateGLSurfaceViewSize(mCamera2Wrapper.getPreviewSize());
+                }
             } else {
                 Toast.makeText(this, "We need the camera permission.", Toast.LENGTH_SHORT).show();
             }
@@ -137,42 +135,41 @@ public class MainActivity extends BaseRenderActivity implements Camera2FrameCall
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        // Inflate the menu; this adds items to the action bar if it is present.
         getMenuInflater().inflate(R.menu.menu_main, menu);
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        // Handle action bar item clicks here. The action bar will
-        // automatically handle clicks on the Home/Up button, so long
-        // as you specify a parent activity in AndroidManifest.xml.
         int id = item.getItemId();
-
-        //noinspection SimplifiableIfStatement
         if (id == R.id.action_change_resolution) {
             showChangeSizeDialog();
         } else if (id == R.id.action_switch_camera) {
-            String cameraId = mCamera2Wrapper.getCameraId();
-            String[] cameraIds = mCamera2Wrapper.getSupportCameraIds();
-            if (cameraIds != null) {
-                for (int i = 0; i < cameraIds.length; i++) {
-                    if (!cameraIds[i].equals(cameraId)) {
-                        mCamera2Wrapper.updateCameraId(cameraIds[i]);
-                        updateTransformMatrix(cameraIds[i]);
-                        updateGLSurfaceViewSize(mCamera2Wrapper.getPreviewSize());
-                        break;
-                    }
-                }
-            }
+            switchCamera();
         }
 
         return true;
     }
 
+    /** 切换到下一台可用相机并同步预览变换与尺寸。 */
+    private void switchCamera() {
+        String cameraId = mCamera2Wrapper.getCameraId();
+        String[] cameraIds = mCamera2Wrapper.getSupportCameraIds();
+        if (cameraIds == null || cameraIds.length < 2) {
+            return;
+        }
+        for (String candidate : cameraIds) {
+            if (!candidate.equals(cameraId)) {
+                mCamera2Wrapper.updateCameraId(candidate);
+                updateTransformMatrix(candidate);
+                updateGLSurfaceViewSize(mCamera2Wrapper.getPreviewSize());
+                break;
+            }
+        }
+    }
+
     @Override
     public void onPreviewFrame(byte[] data, int width, int height) {
-        Log.d(TAG, "onPreviewFrame() called with: data = [" + data + "], width = [" + width + "], height = [" + height + "]");
         mPreviewRenderer.submitFrame(IMAGE_FORMAT_I420, data, width, height);
         mPreviewRenderer.requestRender();
     }
@@ -209,14 +206,12 @@ public class MainActivity extends BaseRenderActivity implements Camera2FrameCall
         mPreviewRenderer.loadShader(mCurrentShaderIndex, getResources());
 
         mCamera2Wrapper = new Camera2Wrapper(this);
-        //mCamera2Wrapper.setDefaultPreviewSize(getScreenSize());
 
         ViewTreeObserver treeObserver = mSurfaceViewRoot.getViewTreeObserver();
         treeObserver.addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override
-            public boolean  onPreDraw() {
+            public boolean onPreDraw() {
                 mSurfaceViewRoot.getViewTreeObserver().removeOnPreDrawListener(this);
-                mRootViewSize = new Size(mSurfaceViewRoot.getMeasuredWidth(), mSurfaceViewRoot.getMeasuredHeight());
                 updateGLSurfaceViewSize(mCamera2Wrapper.getPreviewSize());
                 return true;
             }
@@ -240,7 +235,7 @@ public class MainActivity extends BaseRenderActivity implements Camera2FrameCall
             }
         }
 
-        final ArrayList<String> captureSizeTitles = new ArrayList<>(mCamera2Wrapper.getSupportPreviewSize().size());
+        final ArrayList<String> captureSizeTitles = new ArrayList<>(mCamera2Wrapper.getSupportPictureSize().size());
         int captureSizeSelectedIndex = 0;
         selectedSize = mCamera2Wrapper.getPictureSize().getWidth() + "x" + mCamera2Wrapper.getPictureSize().getHeight();
         for (Size size : mCamera2Wrapper.getSupportPictureSize()) {
@@ -373,14 +368,6 @@ public class MainActivity extends BaseRenderActivity implements Camera2FrameCall
                 int sampleType = position + EXAMPLE_TYPE;
 
                 mPreviewRenderer.setParam(PARAM_SET_EXAMPLE, sampleType);
-
-                switch (sampleType) {
-                    case EXAMPLE_KEY_CONVEYOR_BELT:
-                        break;
-                    default:
-                        break;
-                }
-
                 dialog.cancel();
             }
         });
@@ -432,8 +419,6 @@ public class MainActivity extends BaseRenderActivity implements Camera2FrameCall
                 } else {
                     mPreviewRenderer.loadShader(mCurrentShaderIndex, getResources());
                 }
-
-                //mPreviewRenderer.setParam(PARAM_SET_SHADER_INDEX, mCurrentShaderIndex);
                 break;
             case SWIPE_LEFT:
                 mCurrentShaderIndex--;
@@ -464,31 +449,17 @@ public class MainActivity extends BaseRenderActivity implements Camera2FrameCall
                 } else {
                     mPreviewRenderer.loadShader(mCurrentShaderIndex, getResources());
                 }
-
-                //mPreviewRenderer.setParam(PARAM_SET_SHADER_INDEX, mCurrentShaderIndex);
                 break;
             default:
                 break;
         }
-
     }
 
     @Override
     public void onClick(View v) {
         int id = v.getId();
         if (id == R.id.switch_camera_btn) {
-            String cameraId = mCamera2Wrapper.getCameraId();
-            String[] cameraIds = mCamera2Wrapper.getSupportCameraIds();
-            if (cameraIds != null) {
-                for (int i = 0; i < cameraIds.length; i++) {
-                    if (!cameraIds[i].equals(cameraId)) {
-                        mCamera2Wrapper.updateCameraId(cameraIds[i]);
-                        updateTransformMatrix(cameraIds[i]);
-                        updateGLSurfaceViewSize(mCamera2Wrapper.getPreviewSize());
-                        break;
-                    }
-                }
-            }
+            switchCamera();
         } else if (id == R.id.switch_ratio_btn) {
             showChangeSizeDialog();
         } else if (id == R.id.switch_filter_btn) {

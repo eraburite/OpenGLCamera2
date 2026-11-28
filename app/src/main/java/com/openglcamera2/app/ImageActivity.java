@@ -72,11 +72,6 @@ public class ImageActivity extends BaseRenderActivity implements CameraPreviewRe
     }
 
     @Override
-    protected void onPause() {
-        super.onPause();
-    }
-
-    @Override
     protected void onDestroy() {
         super.onDestroy();
         mPreviewRenderer.release();
@@ -118,10 +113,9 @@ public class ImageActivity extends BaseRenderActivity implements CameraPreviewRe
                     mPreviewRenderer.loadShader(mCurrentShaderIndex, getResources());
                 }
 
-                //mPreviewRenderer.setParam(PARAM_SET_SHADER_INDEX, mCurrentShaderIndex);
-                if(mCaptureReady) {
+                if (mCaptureReady) {
                     mCaptureReady = false;
-                    mPreviewRenderer.requestCapture(new Size(mCameraFrame.getHeight(),mCameraFrame.getWidth()), getResultImgFile(".jpg").getPath());
+                    mPreviewRenderer.requestCapture(new Size(mCameraFrame.getHeight(), mCameraFrame.getWidth()), getResultImgFile(".jpg").getPath());
                 }
                 mPreviewRenderer.requestRender();
                 break;
@@ -153,10 +147,9 @@ public class ImageActivity extends BaseRenderActivity implements CameraPreviewRe
                 } else {
                     mPreviewRenderer.loadShader(mCurrentShaderIndex, getResources());
                 }
-                //mPreviewRenderer.setParam(PARAM_SET_SHADER_INDEX, mCurrentShaderIndex);
-                if(mCaptureReady) {
+                if (mCaptureReady) {
                     mCaptureReady = false;
-                    mPreviewRenderer.requestCapture(new Size(mCameraFrame.getHeight(),mCameraFrame.getWidth()), getResultImgFile(".jpg").getPath());
+                    mPreviewRenderer.requestCapture(new Size(mCameraFrame.getHeight(), mCameraFrame.getWidth()), getResultImgFile(".jpg").getPath());
                 }
                 mPreviewRenderer.requestRender();
                 break;

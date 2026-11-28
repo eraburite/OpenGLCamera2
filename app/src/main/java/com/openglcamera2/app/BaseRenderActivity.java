@@ -33,7 +33,7 @@ public abstract class BaseRenderActivity extends AppCompatActivity implements My
     protected GLSurfaceView mGLSurfaceView;
     protected MyGestureListener mGestureDetector;
     protected int mCurrentShaderIndex = DEFAULT_SHADER_SLOT;
-    protected Size mRootViewSize, mScreenSize;
+    protected Size mScreenSize;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
