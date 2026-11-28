@@ -20,13 +20,18 @@ set(SWIG_LIB_DIR    "${SWIG_TOOL_ROOT}/Lib")
 set(SWIG_IFACE      "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/api/CameraRenderer.i")
 set(SWIG_INC_DIR    "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/api")
 set(SWIG_JAVA_OUT   "${CMAKE_CURRENT_SOURCE_DIR}/src/main/java/com/openglcamera2/core/render")
-set(SWIG_WRAP_CPP   "${CMAKE_CURRENT_BINARY_DIR}/CameraRenderer_wrap.cxx")
+# 生成到源码树而非 build 目录：clean 不会删掉 wrapper，避免重新配置被跳过时缺失。
+set(SWIG_GEN_DIR    "${CMAKE_CURRENT_SOURCE_DIR}/.cxx/swig_gen")
+set(SWIG_WRAP_CPP   "${SWIG_GEN_DIR}/CameraRenderer_wrap.cxx")
 
 if(NOT EXISTS "${SWIG_EXECUTABLE}")
     message(FATAL_ERROR "Bundled SWIG not found: ${SWIG_EXECUTABLE}")
 endif()
 
+# 接口文件变化时强制重新 configure，使其余构建路径也能重新生成 wrapper。
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${SWIG_IFACE}")
 file(MAKE_DIRECTORY "${SWIG_JAVA_OUT}")
+file(MAKE_DIRECTORY "${SWIG_GEN_DIR}")
 
 execute_process(
     COMMAND "${CMAKE_COMMAND}" -E env "SWIG_LIB=${SWIG_LIB_DIR}"
