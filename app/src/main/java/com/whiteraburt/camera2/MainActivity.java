@@ -44,10 +44,10 @@ import java.util.Arrays;
 import java.util.List;
 
 import static android.opengl.GLSurfaceView.RENDERMODE_WHEN_DIRTY;
-import static com.byteflow.openglcamera2.render.ByteFlowRender.IMAGE_FORMAT_I420;
-import static com.byteflow.openglcamera2.render.ByteFlowRender.PARAM_TYPE_SET_EXAMPLE;
-import static com.byteflow.openglcamera2.render.ByteFlowRender.EXAMPLE_TYPE;
-import static com.byteflow.openglcamera2.render.ByteFlowRender.EXAMPLE_TYPE_KEY_CONVEYOR_BELT;
+import static com.byteflow.core.render.RenderConstants.IMAGE_FORMAT_I420;
+import static com.byteflow.core.render.RenderConstants.PARAM_TYPE_SET_EXAMPLE;
+import static com.byteflow.core.render.RenderConstants.EXAMPLE_TYPE;
+import static com.byteflow.core.render.RenderConstants.EXAMPLE_TYPE_KEY_CONVEYOR_BELT;
 
 public class MainActivity extends BaseRenderActivity implements Camera2FrameCallback, MyGestureListener.SimpleGestureListener, View.OnClickListener {
     private static final String TAG = "MainActivity";

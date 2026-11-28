@@ -1,5 +1,8 @@
-# For more information about using CMake with Android Studio, read the
-# documentation: https://d.android.com/studio/projects/add-native-code.html
+# CMake for the :core native library (libbyteflow_render.so)
+#
+# Owns the entire rendering engine plus its third-party dependencies (glm,
+# OpenCV headers / prebuilt .so). SWIG generates the JNI bridge and the Java
+# API proxies at configure time so Gradle can compile Java in the same pass.
 
 cmake_minimum_required(VERSION 3.4.1)
 
@@ -9,25 +12,15 @@ cmake_minimum_required(VERSION 3.4.1)
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--no-fatal-warnings")
 
 # =====================================================================
-# SWIG code generation
-# =====================================================================
-# The JNI layer is generated from swig/GLESRender.i (see that file for the
-# format notes on the original broken reference).  SWIG 4.2.0 is bundled in
-# the project's tools/swig directory so the build is self-contained.
-#
-# Generation runs at CONFIGURE time (not build time) because the generated
-# .java sources must exist before Gradle's compileDebugJavaWithJavac runs.
+# SWIG code generation (configure time)
 # =====================================================================
 set(SWIG_TOOL_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../tools/swig")
 set(SWIG_EXECUTABLE "${SWIG_TOOL_ROOT}/bin/swig.exe")
 set(SWIG_LIB_DIR    "${SWIG_TOOL_ROOT}/Lib")
 
-set(SWIG_IFACE      "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/swig/GLESRender.i")
-set(SWIG_INC_DIR    "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/swig")
-# NOTE: the physical directory is com/whiteraburt/camera2/render while the
-# package declaration is com.byteflow.openglcamera2.render (upstream legacy);
-# javac honours the declaration, so we emit into the existing source folder.
-set(SWIG_JAVA_OUT   "${CMAKE_CURRENT_SOURCE_DIR}/src/main/java/com/whiteraburt/camera2/render")
+set(SWIG_IFACE      "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/api/GLESRender.i")
+set(SWIG_INC_DIR    "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/api")
+set(SWIG_JAVA_OUT   "${CMAKE_CURRENT_SOURCE_DIR}/src/main/java/com/byteflow/core/render")
 set(SWIG_WRAP_CPP   "${CMAKE_CURRENT_BINARY_DIR}/GLESRender_wrap.cxx")
 
 if(NOT EXISTS "${SWIG_EXECUTABLE}")
@@ -40,7 +33,7 @@ execute_process(
     COMMAND "${CMAKE_COMMAND}" -E env "SWIG_LIB=${SWIG_LIB_DIR}"
             "${SWIG_EXECUTABLE}"
             -java -c++
-            -package com.byteflow.openglcamera2.render
+            -package com.byteflow.core.render
             -I"${SWIG_INC_DIR}"
             -o "${SWIG_WRAP_CPP}"
             -outdir "${SWIG_JAVA_OUT}"
@@ -62,21 +55,23 @@ set_source_files_properties("${SWIG_WRAP_CPP}" PROPERTIES GENERATED TRUE)
 # =====================================================================
 # Native library
 # =====================================================================
+# Third-party headers are isolated under cpp/thirdparty; the prebuilt OpenCV
+# .so lives in core/src/main/jniLibs and is also shipped in the AAR.
 include_directories(
-        src/main/cpp/util
+        src/main/cpp/api
         src/main/cpp/render
-        src/main/cpp/glm
         src/main/cpp/context
         src/main/cpp/example
-        src/main/cpp/swig
+        src/main/cpp/util
+        src/main/cpp/thirdparty/glm
         src/main/cpp/thirdparty
 )
 
 add_library(
         byteflow_render
         SHARED
-        "${SWIG_WRAP_CPP}"                        # SWIG-generated JNI bridge
-        src/main/cpp/swig/GLESRender.cpp          # jlong-handle facade
+        "${SWIG_WRAP_CPP}"                       # SWIG-generated JNI bridge
+        src/main/cpp/api/ByteFlowRenderer.cpp    # RAII facade
         src/main/cpp/render/GLByteFlowRender.cpp
         src/main/cpp/render/GLUtils.cpp
         src/main/cpp/context/RenderContext.cpp
@@ -84,10 +79,7 @@ add_library(
         src/main/cpp/example/BluelineChallengeExample.cpp
 )
 
-find_library(
-        log-lib
-        log
-)
+find_library(log-lib log)
 
 add_library(opencv_java3 SHARED IMPORTED)
 set_target_properties(opencv_java3 PROPERTIES IMPORTED_LOCATION

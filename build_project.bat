@@ -47,14 +47,14 @@ REM ---- Generate SWIG JNI sources (Java proxy + C++ wrapper) ----
 set "SWIG_ROOT=%~dp0tools\swig"
 if exist "%SWIG_ROOT%\bin\swig.exe" (
     set "SWIG_LIB=%SWIG_ROOT%\Lib"
-    if not exist "%~dp0app\.cxx\swig_gen" mkdir "%~dp0app\.cxx\swig_gen"
-    echo [INFO] Generating SWIG JNI sources...
+    if not exist "%~dp0core\.cxx\swig_gen" mkdir "%~dp0core\.cxx\swig_gen"
+    echo [INFO] Generating SWIG JNI sources for :core...
     "%SWIG_ROOT%\bin\swig.exe" -java -c++ ^
-        -package com.byteflow.openglcamera2.render ^
-        -I"%~dp0app\src\main\cpp\swig" ^
-        -o "%~dp0app\.cxx\swig_gen\GLESRender_wrap.cxx" ^
-        -outdir "%~dp0app\src\main\java\com\whiteraburt\camera2\render" ^
-        "%~dp0app\src\main\cpp\swig\GLESRender.i"
+        -package com.byteflow.core.render ^
+        -I"%~dp0core\src\main\cpp\api" ^
+        -o "%~dp0core\.cxx\swig_gen\GLESRender_wrap.cxx" ^
+        -outdir "%~dp0core\src\main\java\com\byteflow\core\render" ^
+        "%~dp0core\src\main\cpp\api\GLESRender.i"
     if errorlevel 1 (
         echo [ERROR] SWIG generation failed.
         pause
@@ -81,6 +81,8 @@ echo.
 if %BUILD_EXIT%==0 (
     echo [SUCCESS] Build completed.
     echo   APK output: app\build\outputs\apk\debug\app-debug.apk
+    echo   AAR output: core\build\outputs\aar\byteflow-core-debug.aar
+    echo   API JAR:    run "gradlew.bat :core:apiJar" ^(core\build\libs\byteflow-core-api.jar^)
 ) else (
     echo [FAILED] Build failed with exit code %BUILD_EXIT%.
 )

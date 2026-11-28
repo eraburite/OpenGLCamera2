@@ -2,9 +2,9 @@
  *
  * SWIG interface for the OpenGLCamera2 native renderer.
  *
- * This file replaces the hand-written JniImpl.cpp.  It wraps the small
- * C++ facade in GLESRender.h, which maps an opaque jlong handle onto a
- * ByteFlowRenderContext instance.
+ * Wraps the RAII class ByteFlowRenderer (api/ByteFlowRenderer.h). SWIG
+ * generates a Java proxy that owns a swigCPtr; callers use new/delete
+ * instead of passing an opaque jlong handle around by hand.
  *
  * ------------------------------------------------------------------
  * Formatting note (why this file looks different from the reference)
@@ -24,13 +24,13 @@
 %module GLESRender
 
 %{
-#include "GLESRender.h"
+#include "ByteFlowRenderer.h"
 %}
 
 /* ------------------------------------------------------------------
  * Typemap: uint8_t * <-> Java byte[]
  * ------------------------------------------------------------------
- * The facade never owns the buffer; the byte[] is pinned only for the
+ * The wrapper never owns the buffer; the byte[] is pinned only for the
  * duration of the call and released with JNI_ABORT (input-only).
  * ------------------------------------------------------------------ */
 %typemap(jni)    uint8_t *UBYTE "jbyteArray"
@@ -53,33 +53,34 @@
     }
 }
 
-/* Bind the named typemap to the two buffer parameters used by the facade. */
+/* Bind the named typemap to the two buffer parameters used by the class. */
 %apply uint8_t *UBYTE { uint8_t *pBuffer, uint8_t *pData };
 
 /* ------------------------------------------------------------------
- * Typemap: (char *pShaderStr, jint strLen) <-> Java String
+ * Typemap: (char *pShaderStr, int strLen) <-> Java String
  * ------------------------------------------------------------------
  * SWIG's built-in (char *STRING, int LENGTH) maps to byte[] on the
- * Java side.  The existing ByteFlowRender API passes a String, so use
- * an explicit multi-argument typemap that pins a jstring to UTF-8 and
- * derives its length automatically.
+ * Java side.  We want a String, so use an explicit multi-argument
+ * typemap that pins a jstring to UTF-8 and derives its length.
+ * The two types must match the C++ declaration exactly (int, not jint),
+ * otherwise SWIG treats the length as a separate Java parameter.
  * ------------------------------------------------------------------ */
-%typemap(jni)    (char *pShaderStr, jint strLen) "jstring"
-%typemap(jtype)  (char *pShaderStr, jint strLen) "String"
-%typemap(jstype) (char *pShaderStr, jint strLen) "String"
-%typemap(javain) (char *pShaderStr, jint strLen) "$javainput"
+%typemap(jni)    (char *pShaderStr, int strLen) "jstring"
+%typemap(jtype)  (char *pShaderStr, int strLen) "String"
+%typemap(jstype) (char *pShaderStr, int strLen) "String"
+%typemap(javain) (char *pShaderStr, int strLen) "$javainput"
 
-%typemap(in) (char *pShaderStr, jint strLen) {
+%typemap(in) (char *pShaderStr, int strLen) {
     $1 = (char *) JCALL2(GetStringUTFChars, jenv, $input, NULL);
     if (!$1) {
         SWIG_JavaThrowException(jenv, SWIG_JavaOutOfMemoryError,
                                 "GetStringUTFChars failed");
         return $null;
     }
-    $2 = (jint) JCALL1(GetStringUTFLength, jenv, $input);
+    $2 = (int) JCALL1(GetStringUTFLength, jenv, $input);
 }
 
-%typemap(freearg) (char *pShaderStr, jint strLen) {
+%typemap(freearg) (char *pShaderStr, int strLen) {
     if ($1) {
         JCALL2(ReleaseStringUTFChars, jenv, $input, $1);
     }
@@ -90,14 +91,9 @@
  * ------------------------------------------------------------------ */
 %pragma(java) jniclasscode=%{
     static {
-        try {
-            System.loadLibrary("byteflow_render");
-        } catch (UnsatisfiedLinkError e) {
-            System.err.println("Native code library failed to load: " + e);
-            System.exit(1);
-        }
+        System.loadLibrary("byteflow_render");
     }
 %}
 
-/* Expose only the facade header; everything else stays native-only. */
-%include "GLESRender.h"
+/* Expose only the RAII wrapper; the engine, glm and OpenCV stay private. */
+%include "ByteFlowRenderer.h"

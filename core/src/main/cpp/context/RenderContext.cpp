@@ -8,12 +8,9 @@
 
 #include <GLByteFlowRender.h>
 #include <LogUtil.h>
-#include <ConveyorBeltExample.h>
 #include <ConveyorBeltExample_1.h>
 #include <BluelineChallengeExample.h>
 #include "RenderContext.h"
-
-jfieldID ByteFlowRenderContext::s_ContextHandle = 0L;
 
 ByteFlowRenderContext::ByteFlowRenderContext(int renderType) :
 		m_pByteFlowRender(nullptr), m_pCurGlFilter(nullptr), m_pBeforeGlFilter(nullptr), m_bIsExampleMode(
@@ -40,68 +37,6 @@ ByteFlowRenderContext::~ByteFlowRenderContext()
 		m_pByteFlowRender = NULL;
 	}
 
-}
-
-void ByteFlowRenderContext::CreateRenderContext(JNIEnv *env, jobject instance, jint renderType)
-{
-	LOGCATE("ByteFlowRenderContext::CreateRenderContext renderType = %d", renderType);
-	ByteFlowRenderContext *pContext = new ByteFlowRenderContext(renderType);
-	StoreRenderContext(env, instance, pContext);
-}
-
-void ByteFlowRenderContext::StoreRenderContext(JNIEnv *env, jobject instance, ByteFlowRenderContext *pContext)
-{
-	LOGCATE("ByteFlowRenderContext::StoreRenderContext");
-	jclass cls = env->GetObjectClass(instance);
-	if (cls == NULL)
-	{
-		LOGCATE("ByteFlowRenderContext::StoreRenderContext cls == NULL");
-		return;
-	}
-
-	s_ContextHandle = env->GetFieldID(cls, "mNativeContextHandle", "J");
-	if (s_ContextHandle == NULL)
-	{
-		LOGCATE("ByteFlowRenderContext::StoreRenderContext s_ContextHandle == NULL");
-		return;
-	}
-
-	env->SetLongField(instance, s_ContextHandle, reinterpret_cast<jlong>(pContext));
-
-}
-
-
-void ByteFlowRenderContext::DeleteRenderContext(JNIEnv *env, jobject instance)
-{
-	LOGCATE("ByteFlowRenderContext::DeleteRenderContext");
-	if (s_ContextHandle == NULL)
-	{
-		LOGCATE("ByteFlowRenderContext::DeleteRenderContext Could not find render context.");
-		return;
-	}
-
-	ByteFlowRenderContext *pContext = reinterpret_cast<ByteFlowRenderContext *>(env->GetLongField(
-			instance, s_ContextHandle));
-	if (pContext)
-	{
-		delete pContext;
-	}
-	env->SetLongField(instance, s_ContextHandle, 0L);
-}
-
-ByteFlowRenderContext *ByteFlowRenderContext::GetRenderContext(JNIEnv *env, jobject instance)
-{
-	LOGCATE("ByteFlowRenderContext::GetRenderContext");
-
-	if (s_ContextHandle == NULL)
-	{
-		LOGCATE("ByteFlowRenderContext::GetRenderContext Could not find render context.");
-		return NULL;
-	}
-
-	ByteFlowRenderContext *pContext = reinterpret_cast<ByteFlowRenderContext *>(env->GetLongField(
-			instance, s_ContextHandle));
-	return pContext;
 }
 
 int ByteFlowRenderContext::Init(int initType)
@@ -171,10 +106,6 @@ void ByteFlowRenderContext::SetParamsInt(int paramType, int param)
 	LOGCATE("ByteFlowRenderContext::SetParamsInt paramType = %d, param = %d", paramType, param);
 	switch (paramType)
 	{
-//		case PARAM_TYPE_SET_SHADER_INDEX:
-//			m_bIsExampleMode = false;
-//			m_pByteFlowRender->SetShaderIndex(param);
-//			break;
 		case PARAM_TYPE_SET_EXAMPLE:
 			CreateExample(param);
 			break;

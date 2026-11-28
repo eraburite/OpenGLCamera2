@@ -20,7 +20,7 @@ import java.text.SimpleDateFormat;
 import java.util.GregorianCalendar;
 import java.util.Locale;
 
-import static com.byteflow.openglcamera2.render.ByteFlowRender.IMAGE_FORMAT_I420;
+import static com.byteflow.core.render.RenderConstants.IMAGE_FORMAT_I420;
 
 public class ImageActivity extends BaseRenderActivity implements GLByteFlowRender.Callback {
     private static final String TAG = "ImageActivity";
