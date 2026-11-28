@@ -1,7 +1,7 @@
 # :core 原生渲染库（libopenglcamera2_render.so）
 #
 # 渲染后端按 GLES / Vulkan 分目录组织，统一通过 IRenderBackend 接入。
-# 默认构建只启用 GLES；Vulkan 相关依赖由 cmake/VulkanBuild.cmake 可选装载。
+# 默认 GLES 可用，Vulkan 后端默认参与链接；依赖由 cmake/VulkanBuild.cmake 配置。
 # CMake 配置阶段调用 SWIG 生成 JNI 桥接和 Java API，Gradle 同轮编译 Java。
 
 cmake_minimum_required(VERSION 3.4.1)
@@ -103,7 +103,7 @@ add_library(
         src/main/cpp/backend/RenderBackendFactory.cpp       # 后端工厂
         src/main/cpp/backend/gles/GlesCameraRenderer.cpp    # GLES 后端
         src/main/cpp/backend/gles/GLUtils.cpp
-        src/main/cpp/backend/vulkan/VulkanRenderBackend.cpp # Vulkan 后端（RGBA 直绘）
+        src/main/cpp/backend/vulkan/VulkanRenderBackend.cpp # Vulkan 后端（YUV/LUT 滤镜 + RGBA 直绘）
         src/main/cpp/context/CameraRenderContext.cpp        # 渲染编排上下文
         src/main/cpp/algorithm/AlgorithmFactory.cpp         # 算法工厂
         src/main/cpp/algorithm/AlgorithmBase.cpp            # 算法公共像素处理（无 GL 依赖）

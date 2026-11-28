@@ -7,7 +7,7 @@
 # 关闭方式：-DOPENGLCAMERA2_ENABLE_VULKAN_BACKEND=OFF
 
 option(OPENGLCAMERA2_ENABLE_VULKAN_BACKEND
-        "Build Vulkan backend that renders algorithm RGBA output" ON)
+        "Build Vulkan backend with YUV/LUT filters and algorithm RGBA output" ON)
 
 function(openglcamera2_configure_vulkan_backend TARGET)
     if(NOT OPENGLCAMERA2_ENABLE_VULKAN_BACKEND)
