@@ -50,7 +50,7 @@ GlesCameraRenderer::GlesCameraRenderer() :
         m_TimeHandle(0),
         m_MVPHandle(0),
         m_MVPMatrix(1.0f),
-        m_ShaderIndex(0),
+        m_ShaderIndex(SHADER_INDEX_FALLBACK),
         m_PeriodicFrameIndex(0),
         m_FrameIndex(-1) {
     LOGCATE("GlesCameraRenderer::GlesCameraRenderer");
