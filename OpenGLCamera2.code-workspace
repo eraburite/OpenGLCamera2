@@ -5,16 +5,20 @@
       "path": "."
     },
     {
-      "name": "Native C++ (JNI / OpenGL ES)",
-      "path": "app/src/main/cpp"
+      "name": "Core Native C++",
+      "path": "core/src/main/cpp"
     },
     {
-      "name": "Java Sources",
+      "name": "Core Java API",
+      "path": "core/src/main/java"
+    },
+    {
+      "name": "App Java",
       "path": "app/src/main/java"
     },
     {
       "name": "GLSL Shaders",
-      "path": "app/src/main/assets/shaders"
+      "path": "core/src/main/assets/shaders"
     }
   ],
   "settings": {
@@ -39,13 +43,13 @@
     },
     "C_Cpp.default.cppStandard": "c++11",
     "C_Cpp.default.includePath": [
-      "${workspaceFolder:app/src/main/cpp}",
-      "${workspaceFolder:app/src/main/cpp}/glm",
-      "${workspaceFolder:app/src/main/cpp}/thirdparty",
-      "${workspaceFolder:app/src/main/cpp}/render",
-      "${workspaceFolder:app/src/main/cpp}/context",
-      "${workspaceFolder:app/src/main/cpp}/example",
-      "${workspaceFolder:app/src/main/cpp}/util"
+      "${workspaceFolder}/core/src/main/cpp/api",
+      "${workspaceFolder}/core/src/main/cpp/render",
+      "${workspaceFolder}/core/src/main/cpp/context",
+      "${workspaceFolder}/core/src/main/cpp/example",
+      "${workspaceFolder}/core/src/main/cpp/util",
+      "${workspaceFolder}/core/src/main/cpp/thirdparty/glm",
+      "${workspaceFolder}/core/src/main/cpp/thirdparty"
     ],
     "java.configuration.updateBuildConfiguration": "automatic"
   },

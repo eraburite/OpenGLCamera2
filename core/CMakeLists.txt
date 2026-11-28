@@ -54,6 +54,21 @@ if(NOT SWIG_STDERR STREQUAL "")
     message(STATUS "SWIG warnings: ${SWIG_STDERR}")
 endif()
 
+# 由构建系统保证 wrapper 存在：即使 configure 期未产出，也可在 build 期补齐。
+add_custom_command(
+    OUTPUT "${SWIG_WRAP_CPP}"
+    COMMAND "${CMAKE_COMMAND}" -E env "SWIG_LIB=${SWIG_LIB_DIR}"
+            "${SWIG_EXECUTABLE}"
+            -java -c++
+            -package com.openglcamera2.core.render
+            -I"${SWIG_INC_DIR}"
+            -o "${SWIG_WRAP_CPP}"
+            -outdir "${SWIG_JAVA_OUT}"
+            "${SWIG_IFACE}"
+    DEPENDS "${SWIG_IFACE}"
+    COMMENT "Generating SWIG JNI wrapper and Java proxies"
+    VERBATIM
+)
 set_source_files_properties("${SWIG_WRAP_CPP}" PROPERTIES GENERATED TRUE)
 
 # =====================================================================
