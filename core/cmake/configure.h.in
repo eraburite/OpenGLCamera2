@@ -1,0 +1,42 @@
+/**
+ * configure.h —— 由 core/CMakeLists.txt 从 cmake/configure.h.in 生成，请勿手工修改。
+ *
+ * 内置滤镜的着色器槽位与动画节奏常量在此集中定义，GLES / Vulkan 后端共用同一份，
+ * 避免各自硬编码导致数值漂移。修改槽位只需改 CMakeLists.txt 中的 OC2_SHADER_* 变量。
+ */
+#ifndef OPENGLCAMERA2_CORE_CONFIGURE_H
+#define OPENGLCAMERA2_CORE_CONFIGURE_H
+
+/* 内置着色器槽位（与 core/src/main/java/.../RenderConstants.java 同步生成）。 */
+#define SPLIT_SCREEN_SHADER_INDEX     @OC2_SHADER_SPLIT_SCREEN@
+#define COLOR_SHIFT_SHADER_INDEX      @OC2_SHADER_COLOR_SHIFT@
+#define ANTI_WHITE_SHADER_INDEX       @OC2_SHADER_ANTI_WHITE@
+#define SCALE_CIRCLE_SHADER_INDEX     @OC2_SHADER_SCALE_CIRCLE@
+#define ROTATE_CIRCLE_SHADER_INDEX    @OC2_SHADER_ROTATE_CIRCLE@
+#define DYNAMIC_GLITCH_SHADER_INDEX   @OC2_SHADER_DYNAMIC_GLITCH@
+#define LUT_A_SHADER_INDEX            @OC2_SHADER_LUT_A@
+#define LUT_B_SHADER_INDEX            @OC2_SHADER_LUT_B@
+#define LUT_C_SHADER_INDEX            @OC2_SHADER_LUT_C@
+#define LUT_D_SHADER_INDEX            @OC2_SHADER_LUT_D@
+#define DOUYIN_SHADER_INDEX           @OC2_SHADER_DOUYIN@
+#define GHOST_SHADER_INDEX            @OC2_SHADER_GHOST@
+#define ASCII_SHADER_INDEX            @OC2_SHADER_ASCII@
+#define MATTE_BLUR_SHADER_INDEX       @OC2_SHADER_MATTE_BLUR@
+#define POLAR_MOSAIC_SHADER_INDEX     @OC2_SHADER_POLAR_MOSAIC@
+#define FIREWORKS_SHADER_INDEX        @OC2_SHADER_FIREWORKS@
+#define SHAKE_SHADER_INDEX            @OC2_SHADER_SHAKE@
+
+/* 跨层参数协议（与 Java RenderConstants 同源）。 */
+#define PARAM_SET_SHADER_INDEX        @OC2_PARAM_SET_SHADER_INDEX@
+#define PARAM_SET_ALGORITHM           @OC2_PARAM_SET_EXAMPLE@
+#define PARAM_SET_EXAMPLE             PARAM_SET_ALGORITHM
+
+/* 槽位数量与动画节奏。 */
+#define SHADER_SLOT_COUNT             @OC2_SHADER_SLOT_COUNT@
+#define DEFAULT_SHADER_SLOT           @OC2_SHADER_DEFAULT@
+/* 后端在找不到匹配滤镜时回退到的直通槽位（区别于 app 启动滤镜 DEFAULT_SHADER_SLOT）。 */
+#define SHADER_INDEX_FALLBACK         @OC2_SHADER_FALLBACK@
+#define MAX_FRAME_NUM                 @OC2_MAX_FRAME_NUM@
+#define SKIP_FRAME_NUM                @OC2_SKIP_FRAME_NUM@
+
+#endif // OPENGLCAMERA2_CORE_CONFIGURE_H

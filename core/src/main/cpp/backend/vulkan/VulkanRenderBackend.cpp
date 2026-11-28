@@ -3,6 +3,7 @@
 #include "VulkanRenderBackend.h"
 #include "LogUtil.h"
 #include "ImageDef.h"
+#include "configure.h"
 
 #if defined(OPENGLCAMERA2_ENABLE_VULKAN)
 #include <android/native_window.h>
@@ -21,23 +22,6 @@
 
 namespace {
 constexpr float kPi = 3.14159265358979323846f;
-constexpr int kMaxFrameNum = 30;
-constexpr int kSkipFrameNum = 5;
-constexpr int kColorShiftShaderIndex = 14;
-constexpr int kAntiWhiteShaderIndex = 15;
-constexpr int kScaleCircleShaderIndex = 16;
-constexpr int kRotateCircleShaderIndex = 17;
-constexpr int kDynamicGlitchShaderIndex = 18;
-constexpr int kLutAShaderIndex = 19;
-constexpr int kLutDShaderIndex = 22;
-constexpr int kDouyinShaderIndex = 23;
-constexpr int kGhostShaderIndex = 26;
-constexpr int kAsciiShaderIndex = 29;
-constexpr int kMatteBlurShaderIndex = 30;
-constexpr int kPolarMosaicShaderIndex = 31;
-constexpr int kFireworksShaderIndex = 32;
-constexpr int kShakeShaderIndex = 33;
-constexpr int kDefaultShaderIndex = 0;
 
 const float kDriftSeq[9] = {0.0f, 0.03f, 0.032f, 0.035f, 0.03f, 0.032f, 0.031f, 0.029f, 0.025f};
 const float kJitterSeq[9] = {0.0f, 0.03f, 0.01f, 0.02f, 0.05f, 0.055f, 0.03f, 0.02f, 0.025f};
@@ -81,9 +65,9 @@ struct VulkanTexture {
 
 int NormalizeShaderIndex(int shaderIndex)
 {
-    if (shaderIndex >= kLutAShaderIndex && shaderIndex <= kLutDShaderIndex)
+    if (shaderIndex >= LUT_A_SHADER_INDEX && shaderIndex <= LUT_D_SHADER_INDEX)
     {
-        return kLutAShaderIndex; // A/B/C/D 共用同一 LUT 滤镜，纹理在 LoadLut 时替换。
+        return LUT_A_SHADER_INDEX; // A/B/C/D 共用同一 LUT 滤镜，纹理在 LoadLut 时替换。
     }
     for (size_t i = 0; i < kVulkanFilterShaderCount; ++i)
     {
@@ -92,7 +76,7 @@ int NormalizeShaderIndex(int shaderIndex)
             return shaderIndex;
         }
     }
-    return kDefaultShaderIndex;
+    return SHADER_INDEX_FALLBACK;
 }
 
 const VulkanShaderSpv *FindFilterShader(int shaderIndex)
@@ -178,7 +162,7 @@ struct VulkanRenderBackend::Impl
     bool algorithmMode = false;
     bool vulkanReady = false;
 
-    int shaderIndex = kDefaultShaderIndex;
+    int shaderIndex = SHADER_INDEX_FALLBACK;
     int frameIndex = 0;
     int periodicFrameIndex = 0;
 
@@ -1522,26 +1506,26 @@ struct VulkanRenderBackend::Impl
         {
             int index = NormalizeShaderIndex(shaderIndex);
             periodicFrameIndex++;
-            if (periodicFrameIndex > kMaxFrameNum + kSkipFrameNum) periodicFrameIndex = 0;
-            float progress = std::min(1.0f, periodicFrameIndex * 1.0f / kMaxFrameNum);
+            if (periodicFrameIndex > MAX_FRAME_NUM + SKIP_FRAME_NUM) periodicFrameIndex = 0;
+            float progress = std::min(1.0f, periodicFrameIndex * 1.0f / MAX_FRAME_NUM);
 
             switch (index)
             {
-                case kColorShiftShaderIndex:
+                case COLOR_SHIFT_SHADER_INDEX:
                     uniformData.u_offset = 0.01f * progress;
                     renderTransform.scaleX = renderTransform.scaleY = 1.0f + 0.2f * progress;
                     break;
-                case kAntiWhiteShaderIndex:
-                case kScaleCircleShaderIndex:
+                case ANTI_WHITE_SHADER_INDEX:
+                case SCALE_CIRCLE_SHADER_INDEX:
                     uniformData.u_offset = progress < 0.5f ? progress : (1.0f - progress);
                     break;
-                case kGhostShaderIndex:
+                case GHOST_SHADER_INDEX:
                     uniformData.u_offset = progress;
                     break;
-                case kRotateCircleShaderIndex:
+                case ROTATE_CIRCLE_SHADER_INDEX:
                     uniformData.u_offset = progress * 2.0f * kPi;
                     break;
-                case kDynamicGlitchShaderIndex:
+                case DYNAMIC_GLITCH_SHADER_INDEX:
                 {
                     int sequenceIndex = periodicFrameIndex % 9;
                     uniformData.u_ScanLineJitter[0] = kJitterSeq[sequenceIndex];
@@ -1549,10 +1533,10 @@ struct VulkanRenderBackend::Impl
                     uniformData.u_ColorDrift = kDriftSeq[sequenceIndex];
                     break;
                 }
-                case kDouyinShaderIndex:
+                case DOUYIN_SHADER_INDEX:
                     uniformData.u_offset = (sinf(frameIndex * kPi / 40.0f) + 1.0f) / 2.0f;
                     break;
-                case kAsciiShaderIndex:
+                case ASCII_SHADER_INDEX:
                     uniformData.u_offset = (sinf(frameIndex * kPi / 80.0f) + 1.0f) / 2.0f;
                     {
                         std::lock_guard<std::mutex> lock(lutMutex);
@@ -1560,20 +1544,20 @@ struct VulkanRenderBackend::Impl
                         uniformData.asciiTexSize[1] = static_cast<float>(lutImage.height);
                     }
                     break;
-                case kMatteBlurShaderIndex:
+                case MATTE_BLUR_SHADER_INDEX:
                     uniformData.blurSamplerScale = 4.0f;
                     uniformData.factor = 0.1f;
                     uniformData.samplerRadius = 2;
                     break;
-                case kPolarMosaicShaderIndex:
+                case POLAR_MOSAIC_SHADER_INDEX:
                     uniformData.center[0] = uniformData.center[1] = 0.5f;
                     uniformData.pixelSize[0] = uniformData.pixelSize[1] = 0.05f;
                     break;
-                case kFireworksShaderIndex:
+                case FIREWORKS_SHADER_INDEX:
                     uniformData.u_offset = static_cast<float>(frameIndex);
                     uniformData.front = renderTransform.mirror;
                     break;
-                case kShakeShaderIndex:
+                case SHAKE_SHADER_INDEX:
                     uniformData.u_offset = static_cast<float>(frameIndex);
                     break;
                 default:
@@ -1905,7 +1889,7 @@ int VulkanRenderBackend::GetShaderIndex()
 #if defined(OPENGLCAMERA2_ENABLE_VULKAN)
     return m_pImpl->shaderIndex;
 #else
-    return kDefaultShaderIndex;
+    return SHADER_INDEX_FALLBACK;
 #endif
 }
 

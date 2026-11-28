@@ -13,10 +13,7 @@
 #include "FrameTypes.h"
 #include "RenderBackend.h"
 #include "IFrameAlgorithm.h"
-
-#define PARAM_SET_SHADER_INDEX   201
-#define PARAM_SET_ALGORITHM      202
-#define PARAM_SET_EXAMPLE        PARAM_SET_ALGORITHM
+#include "configure.h"
 
 class CameraRenderContext
 {

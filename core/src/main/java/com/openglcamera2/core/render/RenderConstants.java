@@ -3,8 +3,9 @@ package com.openglcamera2.core.render;
 /**
  * 应用层和 :core 渲染引擎共享的协议常量。
  *
- * <p>集中定义在这里，避免上层重复硬编码 magic number。数值须与
- * CameraRenderContext.h、GLExampleBase.h、ImageDef.h 中的 C++ 定义保持一致。</p>
+ * <p>本文件由 core/CMakeLists.txt 从 cmake/RenderConstants.java.in 生成，请勿手工修改。
+ * 所有数值的唯一真相源是 CMakeLists.txt 中的 OC2_* 变量，C++ 侧 configure.h 与
+ * 本 Java 类由同一组变量生成，保证三者始终一致。</p>
  */
 public final class RenderConstants {
     private RenderConstants() {
@@ -24,7 +25,7 @@ public final class RenderConstants {
     public static final int PARAM_SET_SHADER_INDEX = 201;
     public static final int PARAM_SET_EXAMPLE = 202;
 
-    /** 样例特效类型（对应 example/GLExampleBase.h）。 */
+    /** 样例特效类型。 */
     public static final int EXAMPLE_TYPE = 300;
     public static final int EXAMPLE_KEY_CONVEYOR_BELT = EXAMPLE_TYPE;
     public static final int EXAMPLE_KEY_BLUELINE_CHALLENGE = EXAMPLE_TYPE + 1;

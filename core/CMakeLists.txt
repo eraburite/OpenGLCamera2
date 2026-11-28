@@ -10,6 +10,58 @@ project(openglcamera2_core CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# =====================================================================
+# 协议常量的唯一真相源
+# ---------------------------------------------------------------------
+# 内置滤镜槽位 / 动画节奏 / 跨层协议值只在此处定义一次，由 configure_file
+# 同时生成 C++ 的 configure.h 与 Java 的 RenderConstants.java，GLES / Vulkan
+# 后端和上层 app 均消费生成结果，不再各自硬编码。
+# =====================================================================
+set(OC2_FORMAT_RGBA       0x01)
+set(OC2_FORMAT_NV21       0x02)
+set(OC2_FORMAT_NV12       0x03)
+set(OC2_FORMAT_I420       0x04)
+set(OC2_BACKEND_GLES      0)
+set(OC2_BACKEND_VULKAN    1)
+set(OC2_PARAM_SET_SHADER_INDEX 201)
+set(OC2_PARAM_SET_EXAMPLE      202)
+set(OC2_EXAMPLE_TYPE      300)
+
+# 内置着色器槽位
+set(OC2_SHADER_SPLIT_SCREEN   13)
+set(OC2_SHADER_COLOR_SHIFT    14)
+set(OC2_SHADER_ANTI_WHITE     15)
+set(OC2_SHADER_SCALE_CIRCLE   16)
+set(OC2_SHADER_ROTATE_CIRCLE  17)
+set(OC2_SHADER_DYNAMIC_GLITCH 18)
+set(OC2_SHADER_LUT_A          19)
+set(OC2_SHADER_LUT_B          20)
+set(OC2_SHADER_LUT_C          21)
+set(OC2_SHADER_LUT_D          22)
+set(OC2_SHADER_DOUYIN         23)
+set(OC2_SHADER_GHOST          26)
+set(OC2_SHADER_ASCII          29)
+set(OC2_SHADER_MATTE_BLUR     30)
+set(OC2_SHADER_POLAR_MOSAIC   31)
+set(OC2_SHADER_FIREWORKS      32)
+set(OC2_SHADER_SHAKE          33)
+set(OC2_SHADER_SLOT_COUNT     34)
+set(OC2_SHADER_DEFAULT        23)
+set(OC2_SHADER_FALLBACK       0)
+set(OC2_MAX_FRAME_NUM         30)
+set(OC2_SKIP_FRAME_NUM        5)
+
+# 生成文件与 SWIG 桥接保持同一策略：输出到源码树并纳入版本控制作为快照。
+# configure 期自动刷新，clean 不会删除；与 SWIG 生成 Java/native wrapper 的可靠性一致。
+configure_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/configure.h.in"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/common/configure.h"
+        @ONLY)
+configure_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/RenderConstants.java.in"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/main/java/com/openglcamera2/core/render/RenderConstants.java"
+        @ONLY)
+
 # 预编译 OpenCV .so 由旧 NDK 构建，会产生 local symbol 链接警告；
 # AGP 8.x 默认把警告视为错误，这里显式放宽以保证可链接。
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--no-fatal-warnings")

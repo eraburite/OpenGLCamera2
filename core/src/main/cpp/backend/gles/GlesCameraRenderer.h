@@ -10,31 +10,10 @@
 #include <detail/type_mat.hpp>
 #include <detail/type_mat4x4.hpp>
 #include <GLES3/gl3.h>
+#include "configure.h"
 #include "ImageDef.h"
 #include "SyncLock.h"
 #include "IRenderBackend.h"
-
-/* 需要特殊处理的着色器槽位（与 RenderConstants.java 保持同步）。 */
-#define SPLIT_SCREEN_SHADER_INDEX     13
-#define COLOR_SHIFT_SHADER_INDEX      14
-#define ANTI_WHITE_SHADER_INDEX       15
-#define SCALE_CIRCLE_SHADER_INDEX     16
-#define ROTATE_CIRCLE_SHADER_INDEX    17
-#define DYNAMIC_GLITCH_SHADER_INDEX   18
-#define LUT_A_SHADER_INDEX            19
-#define LUT_B_SHADER_INDEX            20
-#define LUT_C_SHADER_INDEX            21
-#define LUT_D_SHADER_INDEX            22
-#define DOUYIN_SHADER_INDEX           23
-#define GHOST_SHADER_INDEX            26
-#define ASCII_SHADER_INDEX            29
-#define MATTE_BLUR_SHADER_INDEX       30
-#define POLAR_MOSAIC_SHADER_INDEX     31
-#define FIREWORKS_SHADER_INDEX        32
-#define SHAKE_SHADER_INDEX            33
-
-#define MAX_FRAME_NUM  30
-#define SKIP_FRAME_NUM 5
 
 class GlesCameraRenderer : public IRenderBackend
 {

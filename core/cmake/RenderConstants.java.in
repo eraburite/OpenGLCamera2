@@ -1,0 +1,41 @@
+package com.openglcamera2.core.render;
+
+/**
+ * 应用层和 :core 渲染引擎共享的协议常量。
+ *
+ * <p>本文件由 core/CMakeLists.txt 从 cmake/RenderConstants.java.in 生成，请勿手工修改。
+ * 所有数值的唯一真相源是 CMakeLists.txt 中的 OC2_* 变量，C++ 侧 configure.h 与
+ * 本 Java 类由同一组变量生成，保证三者始终一致。</p>
+ */
+public final class RenderConstants {
+    private RenderConstants() {
+    }
+
+    /** 图像像素格式（对应 util/ImageDef.h）。 */
+    public static final int IMAGE_FORMAT_RGBA = @OC2_FORMAT_RGBA@;
+    public static final int IMAGE_FORMAT_NV21 = @OC2_FORMAT_NV21@;
+    public static final int IMAGE_FORMAT_NV12 = @OC2_FORMAT_NV12@;
+    public static final int IMAGE_FORMAT_I420 = @OC2_FORMAT_I420@;
+
+    /** 渲染后端（对应 common/FrameTypes.h）。 */
+    public static final int RENDER_BACKEND_GLES = @OC2_BACKEND_GLES@;
+    public static final int RENDER_BACKEND_VULKAN = @OC2_BACKEND_VULKAN@;
+
+    /** 参数类型（对应 context/CameraRenderContext.h）。 */
+    public static final int PARAM_SET_SHADER_INDEX = @OC2_PARAM_SET_SHADER_INDEX@;
+    public static final int PARAM_SET_EXAMPLE = @OC2_PARAM_SET_EXAMPLE@;
+
+    /** 样例特效类型。 */
+    public static final int EXAMPLE_TYPE = @OC2_EXAMPLE_TYPE@;
+    public static final int EXAMPLE_KEY_CONVEYOR_BELT = EXAMPLE_TYPE;
+    public static final int EXAMPLE_KEY_BLUELINE_CHALLENGE = EXAMPLE_TYPE + 1;
+
+    /** 内置着色器槽位数量与需要外部纹理的特殊槽位。 */
+    public static final int SHADER_SLOT_COUNT = @OC2_SHADER_SLOT_COUNT@;
+    public static final int LUT_A_SHADER_SLOT = @OC2_SHADER_LUT_A@;
+    public static final int LUT_B_SHADER_SLOT = @OC2_SHADER_LUT_B@;
+    public static final int LUT_C_SHADER_SLOT = @OC2_SHADER_LUT_C@;
+    public static final int LUT_D_SHADER_SLOT = @OC2_SHADER_LUT_D@;
+    public static final int ASCII_SHADER_SLOT = @OC2_SHADER_ASCII@;
+    public static final int DEFAULT_SHADER_SLOT = @OC2_SHADER_DEFAULT@;
+}
