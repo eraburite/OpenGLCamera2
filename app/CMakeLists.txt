@@ -1,7 +1,6 @@
 # For more information about using CMake with Android Studio, read the
 # documentation: https://d.android.com/studio/projects/add-native-code.html
 
-# Sets the minimum version of CMake required to build the native library.
 cmake_minimum_required(VERSION 3.4.1)
 
 # The bundled libopencv_java3.so was built with an old NDK and emits linker
@@ -9,63 +8,95 @@ cmake_minimum_required(VERSION 3.4.1)
 # -Wl,--fatal-warnings by default; relax it so the legacy prebuilt can link.
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--no-fatal-warnings")
 
-# Creates and names a library, sets it as either STATIC
-# or SHARED, and provides the relative paths to its source code.
-# You can define multiple libraries, and CMake builds them for you.
-# Gradle automatically packages shared libraries with your APK.
+# =====================================================================
+# SWIG code generation
+# =====================================================================
+# The JNI layer is generated from swig/GLESRender.i (see that file for the
+# format notes on the original broken reference).  SWIG 4.2.0 is bundled in
+# the project's tools/swig directory so the build is self-contained.
+#
+# Generation runs at CONFIGURE time (not build time) because the generated
+# .java sources must exist before Gradle's compileDebugJavaWithJavac runs.
+# =====================================================================
+set(SWIG_TOOL_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../tools/swig")
+set(SWIG_EXECUTABLE "${SWIG_TOOL_ROOT}/bin/swig.exe")
+set(SWIG_LIB_DIR    "${SWIG_TOOL_ROOT}/Lib")
 
+set(SWIG_IFACE      "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/swig/GLESRender.i")
+set(SWIG_INC_DIR    "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/swig")
+# NOTE: the physical directory is com/whiteraburt/camera2/render while the
+# package declaration is com.byteflow.openglcamera2.render (upstream legacy);
+# javac honours the declaration, so we emit into the existing source folder.
+set(SWIG_JAVA_OUT   "${CMAKE_CURRENT_SOURCE_DIR}/src/main/java/com/whiteraburt/camera2/render")
+set(SWIG_WRAP_CPP   "${CMAKE_CURRENT_BINARY_DIR}/GLESRender_wrap.cxx")
+
+if(NOT EXISTS "${SWIG_EXECUTABLE}")
+    message(FATAL_ERROR "Bundled SWIG not found: ${SWIG_EXECUTABLE}")
+endif()
+
+file(MAKE_DIRECTORY "${SWIG_JAVA_OUT}")
+
+execute_process(
+    COMMAND "${CMAKE_COMMAND}" -E env "SWIG_LIB=${SWIG_LIB_DIR}"
+            "${SWIG_EXECUTABLE}"
+            -java -c++
+            -package com.byteflow.openglcamera2.render
+            -I"${SWIG_INC_DIR}"
+            -o "${SWIG_WRAP_CPP}"
+            -outdir "${SWIG_JAVA_OUT}"
+            "${SWIG_IFACE}"
+    RESULT_VARIABLE SWIG_RESULT
+    OUTPUT_VARIABLE SWIG_STDOUT
+    ERROR_VARIABLE  SWIG_STDERR
+)
+
+if(NOT SWIG_RESULT EQUAL 0)
+    message(FATAL_ERROR "SWIG generation failed (${SWIG_RESULT}):\n${SWIG_STDOUT}\n${SWIG_STDERR}")
+endif()
+if(NOT SWIG_STDERR STREQUAL "")
+    message(STATUS "SWIG warnings: ${SWIG_STDERR}")
+endif()
+
+set_source_files_properties("${SWIG_WRAP_CPP}" PROPERTIES GENERATED TRUE)
+
+# =====================================================================
+# Native library
+# =====================================================================
 include_directories(
         src/main/cpp/util
         src/main/cpp/render
         src/main/cpp/glm
         src/main/cpp/context
         src/main/cpp/example
+        src/main/cpp/swig
         src/main/cpp/thirdparty
 )
 
-add_library( # Sets the name of the library.
+add_library(
         byteflow_render
-
-             # Sets the library as a shared library.
-             SHARED
-
-             # Provides a relative path to your source file(s).
-        src/main/cpp/JniImpl.cpp
+        SHARED
+        "${SWIG_WRAP_CPP}"                        # SWIG-generated JNI bridge
+        src/main/cpp/swig/GLESRender.cpp          # jlong-handle facade
         src/main/cpp/render/GLByteFlowRender.cpp
         src/main/cpp/render/GLUtils.cpp
         src/main/cpp/context/RenderContext.cpp
         src/main/cpp/example/ConveyorBeltExample_1.cpp
         src/main/cpp/example/BluelineChallengeExample.cpp
-        )
+)
 
-# Searches for a specified prebuilt library and stores the path as a
-# variable. Because CMake includes system libraries in the search path by
-# default, you only need to specify the name of the public NDK library
-# you want to add. CMake verifies that the library exists before
-# completing its build.
+find_library(
+        log-lib
+        log
+)
 
-find_library( # Sets the name of the path variable.
-              log-lib
+add_library(opencv_java3 SHARED IMPORTED)
+set_target_properties(opencv_java3 PROPERTIES IMPORTED_LOCATION
+        ${CMAKE_SOURCE_DIR}/src/main/jniLibs/${ANDROID_ABI}/libopencv_java3.so)
 
-              # Specifies the name of the NDK library that
-              # you want CMake to locate.
-              log )
-
-
-add_library(opencv_java3 SHARED IMPORTED )
-set_target_properties(opencv_java3 PROPERTIES IMPORTED_LOCATION ${CMAKE_SOURCE_DIR}/src/main/jniLibs/${ANDROID_ABI}/libopencv_java3.so)
-
-# Specifies libraries CMake should link to your target library. You
-# can link multiple libraries, such as libraries you define in this
-# build script, prebuilt third-party libraries, or system libraries.
-
-target_link_libraries( # Specifies the target library.
-                       byteflow_render
-
-                       # Links the target library to the log library
-                       # included in the NDK.
-                       ${log-lib}
-                       GLESv3
-                       android
-                       opencv_java3
-                       )
+target_link_libraries(
+        byteflow_render
+        ${log-lib}
+        GLESv3
+        android
+        opencv_java3
+)

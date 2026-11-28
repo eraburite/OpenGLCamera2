@@ -43,6 +43,27 @@ if not exist "%ANDROID_HOME%" (
 )
 echo [INFO] ANDROID_HOME = %ANDROID_HOME%
 
+REM ---- Generate SWIG JNI sources (Java proxy + C++ wrapper) ----
+set "SWIG_ROOT=%~dp0tools\swig"
+if exist "%SWIG_ROOT%\bin\swig.exe" (
+    set "SWIG_LIB=%SWIG_ROOT%\Lib"
+    if not exist "%~dp0app\.cxx\swig_gen" mkdir "%~dp0app\.cxx\swig_gen"
+    echo [INFO] Generating SWIG JNI sources...
+    "%SWIG_ROOT%\bin\swig.exe" -java -c++ ^
+        -package com.byteflow.openglcamera2.render ^
+        -I"%~dp0app\src\main\cpp\swig" ^
+        -o "%~dp0app\.cxx\swig_gen\GLESRender_wrap.cxx" ^
+        -outdir "%~dp0app\src\main\java\com\whiteraburt\camera2\render" ^
+        "%~dp0app\src\main\cpp\swig\GLESRender.i"
+    if errorlevel 1 (
+        echo [ERROR] SWIG generation failed.
+        pause
+        exit /b 1
+    )
+) else (
+    echo [WARN] Bundled SWIG not found at %SWIG_ROOT%; relying on CMake generation.
+)
+
 REM ---- Gradle task ----
 set "GRADLE_TASK=assembleDebug"
 if /i "%~1"=="clean" (
